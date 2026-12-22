@@ -1,0 +1,615 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="China King — Pedidos para recoger en North Little Rock. Menú real, ordena en línea y paga al recoger.">
+<title>China King — Pedidos para recoger</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--red:#a31226;--red2:#7d0c1d;--gold:#d9a441;--gold2:#f2c14e;--cream:#fff9f0;--card:#fffdf7;--ink:#241a12;--mut:#7a6a58;--line:#eadfc8;--green:#1e7d46;--wa:#25d366}
+html{scroll-behavior:smooth}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:var(--cream);color:var(--ink);padding-bottom:96px}
+img{display:block;max-width:100%}
+button{font-family:inherit;cursor:pointer}
+a{color:var(--red)}
+/* ===== header ===== */
+header{background:linear-gradient(180deg,var(--red2),var(--red));color:#fff;padding:14px 14px 10px;position:sticky;top:0;z-index:20;box-shadow:0 2px 10px rgba(0,0,0,.25)}
+.topbar{display:flex;align-items:center;gap:10px}
+.logo{font-size:26px;font-weight:900;letter-spacing:2px;line-height:1}
+.logo span{color:var(--gold2)}
+.sub{font-size:12px;opacity:.9;letter-spacing:1px}
+.lang{margin-left:auto;display:flex;border:1px solid rgba(255,255,255,.5);border-radius:999px;overflow:hidden}
+.lang button{background:transparent;color:#fff;border:0;padding:7px 12px;font-weight:700;font-size:13px}
+.lang button.on{background:#fff;color:var(--red)}
+.openbadge{display:inline-block;margin-top:9px;font-size:13px;font-weight:700;background:rgba(0,0,0,.28);padding:5px 10px;border-radius:999px}
+.openbadge.open{color:#b8f5cd}.openbadge.closed{color:#ffd2d2}
+/* ===== hero ===== */
+.hero{position:relative}
+.hero img{width:100%;height:min(52vw,380px);object-fit:cover}
+.hero .cap{position:absolute;left:0;right:0;bottom:0;padding:34px 14px 12px;background:linear-gradient(180deg,transparent,rgba(0,0,0,.72));color:#fff}
+.hero .cap h1{font-size:22px}
+.hero .cap p{font-size:13.5px;opacity:.92;margin-top:3px;line-height:1.45}
+.hero .cap a{color:var(--gold2);font-weight:700}
+/* ===== search + chips ===== */
+.toolbar{position:sticky;top:64px;z-index:15;background:var(--cream);padding:10px 12px 6px;border-bottom:1px solid var(--line)}
+.toolbar input{width:100%;padding:11px 14px;border:1.5px solid var(--line);border-radius:12px;font-size:15px;background:#fff;color:var(--ink)}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:10px 2px 4px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;padding:8px 14px;border-radius:999px;border:1.5px solid var(--gold);background:#fff;color:var(--red);font-weight:700;font-size:14px}
+.chip.on{background:var(--red);border-color:var(--red);color:#fff}
+/* ===== menu ===== */
+main{max-width:860px;margin:0 auto;padding:4px 12px 0}
+.sec{margin-top:18px}
+.sec h2{font-size:20px;color:var(--red);margin-bottom:2px}
+.sec .note{font-size:13px;color:var(--mut);margin-bottom:10px;line-height:1.45}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;text-align:left;padding:0;box-shadow:0 1px 4px rgba(60,30,0,.07);display:flex;flex-direction:column}
+.card img{width:100%;aspect-ratio:4/3;object-fit:cover}
+.card .cb{padding:9px 10px 11px;display:flex;flex-direction:column;gap:4px;flex:1}
+.card .nm{font-size:14.5px;font-weight:800;line-height:1.25}
+.card .ds{font-size:12px;color:var(--mut);line-height:1.4;flex:1}
+.card .pr{font-size:15px;font-weight:900;color:var(--red)}
+.card .pr small{display:block;font-size:11px;color:var(--mut);font-weight:600}
+.empty{padding:30px 10px;text-align:center;color:var(--mut)}
+/* ===== cart bar ===== */
+#bar{position:fixed;left:0;right:0;bottom:0;z-index:30;display:none;padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:linear-gradient(180deg,transparent,rgba(0,0,0,.12))}
+#bar.show{display:block}
+#bar button{width:100%;max-width:560px;margin:0 auto;display:flex;justify-content:space-between;align-items:center;background:var(--red);color:#fff;border:0;border-radius:14px;padding:14px 16px;font-size:16px;font-weight:800;box-shadow:0 4px 16px rgba(0,0,0,.3)}
+#bar .cnt{background:var(--gold2);color:var(--red2);border-radius:999px;padding:2px 9px;font-size:14px}
+/* ===== sheet ===== */
+#wrap{position:fixed;inset:0;z-index:40;background:rgba(20,8,4,.55);display:none}
+#wrap.show{display:block}
+#sheet{position:absolute;left:0;right:0;bottom:0;max-width:640px;margin:0 auto;background:var(--cream);border-radius:20px 20px 0 0;max-height:92vh;max-height:92dvh;overflow-y:auto;-webkit-overflow-scrolling:touch}
+#sheet .body{padding:18px 16px calc(22px + env(safe-area-inset-bottom))}
+#sheet h2{font-size:21px;color:var(--red)}
+#sheet h3{font-size:16px;margin:16px 0 8px;color:var(--red)}
+.x{margin-left:auto;background:#eee2cf;border:0;border-radius:50%;width:32px;height:32px;font-size:15px;flex:none}
+.sp{flex:1}
+.sheetimg{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:12px;margin-bottom:10px}
+.pillrow{display:flex;gap:8px;flex-wrap:wrap}
+.pill{flex:1;min-width:120px;padding:11px;border-radius:12px;border:1.5px solid var(--line);background:#fff;font-size:14px;font-weight:700;text-align:center}
+.pill.on{border-color:var(--red);background:#fdeeee;color:var(--red)}
+.pill small{display:block;font-weight:600;color:var(--mut);font-size:12px}
+.pill.on small{color:var(--red)}
+/* condiments */
+.cond{display:flex;align-items:center;gap:10px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:9px 10px;margin-bottom:8px}
+.cond.is-off{opacity:.75}
+.cond.is-extra{border-color:var(--gold);background:#fffaf0}
+.cond .ce{font-size:22px}
+.cond .ci{flex:1;min-width:0}
+.cond .ci b{display:block;font-size:14.5px}
+.cond .ci span{font-size:12.5px;color:var(--mut)}
+.dots{display:inline-block;margin-left:6px}
+.dots i{display:inline-block;width:7px;height:7px;border-radius:50%;background:#ddd;margin-right:3px}
+.dots i.on{background:var(--gold)}
+.stepper{display:flex;align-items:center;gap:2px}
+.stepper button{width:34px;height:34px;border-radius:10px;border:1.5px solid var(--red);background:#fff;color:var(--red);font-size:20px;font-weight:900;line-height:1}
+.stepper button:disabled{opacity:.35}
+.stepper .v{min-width:24px;text-align:center;font-weight:800;font-size:16px}
+.modbox{background:#fff8e6;border:1px dashed var(--gold);border-radius:12px;padding:10px 12px;margin-top:10px}
+.modbox .ml{font-size:12px;font-weight:800;letter-spacing:1px;color:#8a6a1c}
+.modchips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.modchips span{background:var(--red);color:#fff;border-radius:999px;padding:4px 10px;font-size:13px;font-weight:700}
+.modchips span.no{background:#5b5348}
+.modbox p{font-size:12.5px;color:var(--mut);margin-top:6px;line-height:1.45}
+.resetbtn{background:none;border:1px solid var(--red);color:var(--red);border-radius:999px;padding:6px 12px;font-weight:700;font-size:13px}
+/* cart lines */
+.line{display:flex;gap:10px;padding:11px 0;border-bottom:1px solid var(--line)}
+.line img{width:56px;height:56px;object-fit:cover;border-radius:10px;flex:none}
+.line .li{flex:1;min-width:0}
+.line .li b{font-size:14.5px}
+.line .var{font-size:12.5px;color:var(--mut);line-height:1.45}
+.line .chips2{font-size:12.5px;color:var(--red);font-weight:700;line-height:1.45}
+.line .note{font-size:12.5px;color:var(--mut);font-style:italic}
+.line .lt{font-weight:800;white-space:nowrap}
+.line .rm{background:none;border:0;color:#b00;font-size:18px;padding:2px 6px}
+.qtyctl{display:inline-flex;align-items:center;gap:0;border:1.5px solid var(--line);border-radius:999px;overflow:hidden;margin-top:5px}
+.qtyctl button{width:28px;height:26px;border:0;background:#fff;font-size:16px;font-weight:900;color:var(--red)}
+.qtyctl span{min-width:26px;text-align:center;font-weight:800;font-size:14px}
+.tots{margin-top:12px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.tots .row{display:flex;justify-content:space-between;font-size:15px;padding:3px 0}
+.tots .row.big{font-size:17px;font-weight:900;border-top:1px dashed var(--line);margin-top:6px;padding-top:9px}
+.tots .fine{font-size:12.5px;color:var(--mut);margin-top:6px;line-height:1.45}
+/* buttons */
+.btn{display:block;width:100%;text-align:center;text-decoration:none;border-radius:14px;padding:14px 16px;font-size:16px;font-weight:800;border:0;margin-top:10px}
+.btn-red{background:var(--red);color:#fff}
+.btn-gold{background:var(--gold);color:#241a12}
+.btn-wa{background:var(--wa);color:#fff}
+.btn-ghost{background:#fff;border:1.5px solid var(--line);color:var(--ink)}
+.btn:disabled{opacity:.6}
+.btn-sm{padding:10px 14px;font-size:14.5px}
+.field{margin-top:14px}
+.field label{display:block;font-weight:800;font-size:14px;margin-bottom:5px}
+.field input{width:100%;padding:12px 14px;border:1.5px solid var(--line);border-radius:12px;font-size:16px;background:#fff}
+.field input.bad{border-color:#c00;background:#fff5f5}
+.ferr{display:none;color:#c00;font-size:13px;margin-top:4px}
+.ferr.show{display:block}
+.errbox{display:flex;gap:10px;background:#fff3f3;border:1.5px solid #e8a0a0;border-radius:12px;padding:12px;margin-top:14px;font-size:14px;line-height:1.5}
+.spin{display:inline-block;width:16px;height:16px;border:2.5px solid rgba(255,255,255,.4);border-top-color:#fff;border-radius:50%;animation:sp .7s linear infinite;vertical-align:-3px}
+@keyframes sp{to{transform:rotate(360deg)}}
+.bigcheck{font-size:56px}
+.codebox{margin:14px auto 6px;max-width:340px;border:3px dashed var(--gold);border-radius:16px;padding:16px 10px;font-size:38px;font-weight:900;letter-spacing:4px;color:var(--red);background:#fff}
+.paymock{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px;margin-top:10px;font-size:14px;line-height:1.6}
+.paymock b{color:var(--red)}
+/* footer / info */
+.info{max-width:860px;margin:26px auto 0;padding:0 12px}
+.info .panel{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:12px}
+.info h3{color:var(--red);font-size:16px;margin-bottom:8px}
+.info p,.info li{font-size:14px;line-height:1.6;color:#4a3d2e}
+.info ul{list-style:none}
+.info li{display:flex;justify-content:space-between;padding:3px 0}
+.info li.today{font-weight:800;color:var(--red)}
+footer{max-width:860px;margin:8px auto 0;padding:16px 12px 30px;text-align:center;color:var(--mut);font-size:13px;line-height:1.7}
+footer b{color:var(--red)}
+@media (min-width:640px){.grid{grid-template-columns:repeat(3,1fr)}}
+@media print{#bar,#wrap,.toolbar,header{display:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <div class="topbar">
+    <div><div class="logo">CHINA <span>KING</span></div><div class="sub" data-i="tagline">Comida china para llevar · Chinese takeout</div></div>
+    <div class="lang"><button id="langEs" class="on" onclick="setLang('es')">ES</button><button id="langEn" onclick="setLang('en')">EN</button></div>
+  </div>
+  <span class="openbadge" id="openState"></span>
+</header>
+
+<div class="hero">
+  <img src="assets/hero-togo.jpg" alt="China King — comida china para llevar" onerror="this.onerror=null;this.src='assets/hero-original.jpg'">
+  <div class="cap">
+    <h1 data-i="heroTitle">Ordena en línea, recoge en la tienda</h1>
+    <p><span data-i="heroBody">Menú real de China King. Paga al recoger en</span> <a href="https://maps.google.com/?q=4625+Camp+Robinson+Rd+North+Little+Rock+AR+72118" target="_blank" rel="noopener">4625 Camp Robinson Rd</a> · <a href="tel:+15017993484">(501) 799-3484</a></p>
+  </div>
+</div>
+
+<div class="toolbar">
+  <input id="search" type="search" autocomplete="off" oninput="render()">
+  <div class="chips" id="chips"></div>
+</div>
+
+<main id="menu"></main>
+
+<div class="info">
+  <div class="panel"><h3 data-i="visitTitle">Visítanos / Visit us</h3>
+    <p>4625 Camp Robinson Rd, North Little Rock, AR 72118<br>
+    <a href="tel:+15017993484">(501) 799-3484</a> · <a href="https://wa.me/15017993484" target="_blank" rel="noopener">WhatsApp</a></p>
+  </div>
+  <div class="panel"><h3 data-i="hoursTitle">Horario / Hours</h3><ul id="hours"></ul></div>
+  <div class="panel"><h3 data-i="howTitle">¿Cómo funciona? / How it works</h3>
+    <p data-i="howBody">Arma tu platillo, confirma tu pedido con tu nombre y teléfono, y te damos tu número de pedido (CK-XXXX). Lo dices al llegar y pagas al recoger. El impuesto se confirma al ordenar.</p>
+  </div>
+</div>
+
+<footer>
+  <b>CHINA KING</b> · 4625 Camp Robinson Rd, North Little Rock, AR 72118 · <a href="tel:+15017993484">(501) 799-3484</a><br>
+  <span data-i="pricesNote">Precios reales del menú de China King. El impuesto se confirma al ordenar.</span><br>
+  <a href="mailto:ct68209@gmail.com?subject=Ayuda%20-%20China%20King" data-i="help">¿Necesitas ayuda? Escríbenos</a><br><br>
+  Página hecha por <b>LOCREO</b>
+</footer>
+
+<div id="bar"><button onclick="openCart()"><span><span class="cnt" id="barCnt">0</span> <span data-i="viewOrder">Ver mi pedido</span></span><span id="barTot">$0.00</span></button></div>
+<div id="wrap" onclick="if(event.target===this)closeSheet()"><div id="sheet" role="dialog" aria-modal="true"></div></div>
+
+<script>
+'use strict';
+/* ============================================================
+   CONFIG — UNA SOLA LÍNEA: la URL base del Worker de China King.
+   Cambia REPLACE-ME por el subdominio real del Worker cuando esté
+   desplegado, por ejemplo:
+   https://china-king-api.china-king.workers.dev
+   ============================================================ */
+var API_BASE = 'https://china-king-api.ct68209.workers.dev';
+
+/* ===== idioma ===== */
+var LANG = (localStorage.getItem('ck-lang') === 'en') ? 'en' : 'es';
+var I = {
+es:{tagline:'Comida china para llevar · Chinese takeout',heroTitle:'Ordena en línea, recoge en la tienda',
+heroBody:'Menú real de China King. Paga al recoger en',search:'Buscar un platillo…',all:'Todo',
+visitTitle:'Visítanos / Visit us',hoursTitle:'Horario / Hours',howTitle:'¿Cómo funciona? / How it works',
+howBody:'Arma tu platillo, confirma tu pedido con tu nombre y teléfono, y te damos tu número de pedido (CK-XXXX). Lo dices al llegar y pagas al recoger. El impuesto se confirma al ordenar.',
+pricesNote:'Precios reales del menú de China King. El impuesto se confirma al ordenar.',help:'¿Necesitas ayuda? Escríbenos',
+viewOrder:'Ver mi pedido',openNow:'Abierto ahora',closedNow:'Cerrado ahora',
+days:['Domingo','Lunes','Martes','Miércoles','Jueves','Viernes','Sábado'],
+specialsNote:'Los 15 especiales se sirven con Fried Rice o Lo Mein — Lunch $9.25 · Dinner $10.70',
+descSpecial:'Con Fried Rice o Lo Mein. Elige Lunch o Dinner.',descApp:'Para compartir o para empezar.',descLoMein:'Fideos salteados con vegetales.',
+descFriedRice:'Arroz frito estilo China King.',descDrink:'Bebida fría para acompañar.',
+buildDish:'Arma tu platillo',buildHint:'Toca − o + para quitar, poner normal o poner extra. Solo se mandan los cambios.',
+yourWay:'A TU MANERA',asIs:'Como viene del menú.',extrasNote:'Los cambios no tienen costo extra.',
+reset:'Restablecer',lvlNone:'Sin',lvlNormal:'Normal',lvlExtra:'Extra',
+size:'Tamaño',side:'Acompañamiento',lunch:'Lunch',dinner:'Dinner',friedRice:'Fried Rice',loMein:'Lo Mein',
+note:'Nota para la cocina (opcional)',notePh:'Ej. sin picante, bien cocido…',
+qty:'Cantidad',add:'Agregar',each:'cada uno',yourOrder:'Tu pedido',emptyCart:'Tu pedido está vacío.',
+subtotal:'Subtotal',beforeTax:'Total antes de impuesto',
+taxNote:'El impuesto y cualquier extra se confirman al ordenar.',
+confirm:'Confirmar pedido',payTest:'Pagar · Prueba',callOrder:'Pedir por teléfono',
+checkoutTitle:'Confirmar tu pedido',checkoutHint:'Déjanos tu nombre y tu teléfono y tu pedido llega directo a la cocina de China King.',
+yourName:'Tu nombre',namePh:'Ej. Juan Pérez',yourPhone:'Tu teléfono',phonePh:'Ej. (501) 555-0123',
+needName:'Escribe tu nombre para continuar.',needPhone:'Escribe un teléfono válido (mínimo 7 números).',
+paySummary:'Resumen de tu pedido',pickup:'Para recoger en 4625 Camp Robinson Rd. Ordena por adelantado al (501) 799-3484.',
+sendOrder:'Enviar pedido a China King',sending:'Enviando tu pedido…',retry:'Intentar otra vez',back:'Volver',
+sendFail:'No se pudo enviar el pedido.',sendFailBody:'Tu pedido sigue guardado aquí. Mándalo por WhatsApp a China King o inténtalo otra vez.',
+whatsappOrder:'Enviar por WhatsApp',
+orderSent:'¡Pedido recibido!',orderSentBody:'China King ya tiene tu pedido y lo va a preparar para recoger. Guárdate tu número y dilo al llegar.',
+yourCode:'Tu número de pedido',payPickup:'Total antes de impuesto, se paga al recoger. Para recoger en 4625 Camp Robinson Rd. Ordena por adelantado al (501) 799-3484.',
+backMenu:'Volver al menú',lessOf:'Menos',moreOf:'Más',
+payMockTitle:'Pagar (prueba)',payMockBody:'Esto es solo una prueba, no se cobra nada. El pago real se decide con China King y hoy los pedidos se pagan al recoger.',
+payMockCash:'Cash App (ejemplo, todavía no es la cuenta real):',payMockZelle:'Zelle (ejemplo):',
+payMockCard:'Tarjeta de prueba:',gotIt:'Entendido'},
+en:{tagline:'Chinese takeout · Comida china para llevar',heroTitle:'Order online, pick up at the store',
+heroBody:'China King real menu. Pay at pickup at',search:'Search a dish…',all:'All',
+visitTitle:'Visit us / Visítanos',hoursTitle:'Hours / Horario',howTitle:'How it works / ¿Cómo funciona?',
+howBody:'Build your dish, confirm your order with your name and phone, and we give you your order number (CK-XXXX). Say it when you arrive and pay at pickup. Tax is confirmed when you order.',
+pricesNote:'Real prices from the China King menu. Tax is confirmed when you order.',help:'Need help? Write to us',
+viewOrder:'View my order',openNow:'Open now',closedNow:'Closed now',
+days:['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'],
+specialsNote:'All 15 specials are served with Fried Rice or Lo Mein — Lunch $9.25 · Dinner $10.70',
+descSpecial:'With Fried Rice or Lo Mein. Choose Lunch or Dinner.',descApp:'To share or to start.',descLoMein:'Stir-fried noodles with vegetables.',
+descFriedRice:'China King style fried rice.',descDrink:'A cold drink to go with it.',
+buildDish:'Build your dish',buildHint:'Tap − or + to remove, keep normal or add extra. Only the changes are sent.',
+yourWay:'YOUR WAY',asIs:'As it comes from the menu.',extrasNote:'Changes cost nothing extra.',
+reset:'Reset',lvlNone:'None',lvlNormal:'Normal',lvlExtra:'Extra',
+size:'Size',side:'Side',lunch:'Lunch',dinner:'Dinner',friedRice:'Fried Rice',loMein:'Lo Mein',
+note:'Note for the kitchen (optional)',notePh:'E.g. no spicy, well done…',
+qty:'Quantity',add:'Add',each:'each',yourOrder:'Your order',emptyCart:'Your order is empty.',
+subtotal:'Subtotal',beforeTax:'Total before tax',
+taxNote:'Tax and any extras are confirmed when you order.',
+confirm:'Confirm order',payTest:'Pay · Test',callOrder:'Order by phone',
+checkoutTitle:'Confirm your order',checkoutHint:'Leave your name and phone and your order goes straight to the China King kitchen.',
+yourName:'Your name',namePh:'E.g. John Smith',yourPhone:'Your phone',phonePh:'E.g. (501) 555-0123',
+needName:'Write your name to continue.',needPhone:'Write a valid phone (at least 7 digits).',
+paySummary:'Your order summary',pickup:'Pickup at 4625 Camp Robinson Rd. Call ahead orders: (501) 799-3484.',
+sendOrder:'Send order to China King',sending:'Sending your order…',retry:'Try again',back:'Back',
+sendFail:'Your order could not be sent.',sendFailBody:'Your order is still saved here. Send it to China King by WhatsApp or try again.',
+whatsappOrder:'Send by WhatsApp',
+orderSent:'Order received!',orderSentBody:'China King has your order and will get it ready for pickup. Keep your number and say it when you arrive.',
+yourCode:'Your order number',payPickup:'Total before tax, paid at pickup. Pickup at 4625 Camp Robinson Rd. Call ahead orders: (501) 799-3484.',
+backMenu:'Back to the menu',lessOf:'Less',moreOf:'More',
+payMockTitle:'Pay (test)',payMockBody:'This is only a test, nothing is charged. The real payment is decided with China King and today orders are paid at pickup.',
+payMockCash:'Cash App (example, not the real account yet):',payMockZelle:'Zelle (example):',
+payMockCard:'Test card:',gotIt:'Got it'}
+};
+function t(k){return I[LANG][k]}
+var CATS=[
+ {id:'specials',es:'Especiales',en:'Specials'},
+ {id:'appetizers',es:'Entradas',en:'Appetizers'},
+ {id:'lo-mein',es:'Lo Mein',en:'Lo Mein'},
+ {id:'fried-rice',es:'Arroz frito',en:'Fried Rice'},
+ {id:'drinks',es:'Bebidas',en:'Drinks'}];
+var LUNCH=9.25, DINNER=10.70;
+/* Menú real de China King: nombres y precios exactos. Especiales Lunch $9.25 / Dinner $10.70, con Fried Rice o Lo Mein. */
+var MENU=[
+ {cat:'specials',num:1,es:'Pollo agridulce',en:'Sweet And Sour Chicken',img:'sweet-sour-chicken-togo',set:'sweetSour'},
+ {cat:'specials',num:2,es:'Pollo con ajonjolí',en:'Sesame Chicken',img:'sesame-chicken-togo',set:'sesame'},
+ {cat:'specials',num:3,es:'Pollo con miel',en:'Honey Chicken',img:'honey-chicken-togo',set:'chicken'},
+ {cat:'specials',num:4,es:'Pollo picante a la naranja',en:'Spicy Orange Chicken',img:'orange-chicken-togo',set:'orange'},
+ {cat:'specials',num:5,es:"Pollo picante General Tso's",en:"Spicy General Tso's Chicken",img:'general-tso-chicken-togo',set:'spicyChicken'},
+ {cat:'specials',num:6,es:'Pollo picante Hung Pao',en:'Spicy Hung Pao Chicken',img:'hung-pao-chicken-togo',set:'spicyChicken'},
+ {cat:'specials',num:7,es:'Pollo y res picante Kung Pao',en:'Spicy Kung Pao Chicken Beef',img:'kung-pao-chicken-beef-togo2',set:'kungPao'},
+ {cat:'specials',num:8,es:'Pollo picante Mongolian',en:'Spicy Mongolian Chicken',img:'mongolian-chicken-togo',set:'mongolianChicken'},
+ {cat:'specials',num:9,es:'Res picante Mongolian',en:'Spicy Mongolian Beef',img:'mongolian-beef-togo',set:'mongolianBeef'},
+ {cat:'specials',num:10,es:'Pollo picante',en:'Spicy Chicken',img:'spicy-chicken-togo',set:'spicyChicken'},
+ {cat:'specials',num:11,es:'Pollo con brócoli',en:'Broccoli Chicken',img:'broccoli-chicken-togo',set:'brocChicken'},
+ {cat:'specials',num:12,es:'Res con brócoli',en:'Broccoli Beef',img:'broccoli-beef-togo',set:'brocBeef'},
+ {cat:'specials',num:13,es:'Camarón con brócoli',en:'Shrimp Broccoli',img:'shrimp-broccoli-togo',set:'brocShrimp'},
+ {cat:'specials',num:14,es:'Pollo con vegetales mixtos',en:'Mixed Vegetable Chicken',img:'mixed-veg-chicken-togo',set:'vegChicken'},
+ {cat:'specials',num:15,es:'Camarón con vegetales mixtos',en:'Mixed Vegetable Shrimp',img:'mixed-veg-shrimp-togo',set:'vegShrimp'},
+ {cat:'appetizers',es:'Dumplings fritos (6)',en:'Fried Dumplings (6)',img:'fried-dumplings-togo',price:5.99,set:'friedApp'},
+ {cat:'appetizers',es:'Wontons de queso (4)',en:'Cheese Wontons (4)',img:'cheese-wontons-togo',price:5.99,set:'friedApp'},
+ {cat:'appetizers',es:'Rollitos de huevo (2)',en:'Egg Rolls (2)',img:'egg-rolls-togo',price:3.99,set:'friedApp'},
+ {cat:'appetizers',es:'Alitas de pollo (6)',en:'Chicken Wings (6)',img:'chicken-wings-togo',price:7.99,set:'wings'},
+ {cat:'appetizers',es:'Alitas Buffalo picantes (6)',en:'Red Hot Buffalo Wings (6)',img:'buffalo-wings-togo',price:7.99,set:'buffalo'},
+ {cat:'appetizers',es:'Papas fritas',en:'French Fries',img:'french-fries-togo',price:3.99,set:'fries'},
+ {cat:'lo-mein',es:'Lo Mein de pollo',en:'Chicken Lo Mein',img:'chicken-lo-mein-togo',price:10.25,set:'lmChicken'},
+ {cat:'lo-mein',es:'Lo Mein de res',en:'Beef Lo Mein',img:'beef-lo-mein-togo',price:10.30,set:'lmBeef'},
+ {cat:'lo-mein',es:'Lo Mein combinado',en:'Combination Lo Mein',img:'combination-lo-mein-togo',price:10.99,set:'lmCombo'},
+ {cat:'lo-mein',es:'Lo Mein de camarón',en:'Shrimp Lo Mein',img:'shrimp-lo-mein-togo',price:10.50,set:'lmShrimp'},
+ {cat:'lo-mein',es:'Lo Mein de vegetales',en:'Vegetable Lo Mein',img:'vegetable-lo-mein-togo',price:10.25,set:'lmVeg'},
+ {cat:'fried-rice',es:'Arroz frito de pollo',en:'Chicken Fried Rice',img:'chicken-fried-rice-togo',price:10.25,set:'frChicken'},
+ {cat:'fried-rice',es:'Arroz frito de res',en:'Beef Fried Rice',img:'beef-fried-rice-togo',price:10.30,set:'frBeef'},
+ {cat:'fried-rice',es:'Arroz frito de camarón',en:'Shrimp Fried Rice',img:'shrimp-fried-rice-togo',price:10.50,set:'frShrimp'},
+ {cat:'fried-rice',es:'Arroz frito combinado',en:'Combination Fried Rice',img:'fried-rice-togo',price:10.99,set:'frCombo'},
+ {cat:'fried-rice',es:'Arroz frito de vegetales',en:'Vegetable Fried Rice',img:'vegetable-fried-rice-togo',price:10.00,set:'frVeg'},
+ {cat:'drinks',es:'Pepsi',en:'Pepsi',img:'pepsi',price:1.00,set:'drink'},
+ {cat:'drinks',es:'Agua',en:'Water',img:'water',price:1.00,set:'drink'},
+ {cat:'drinks',es:'Sprite',en:'Sprite',img:'sprite',price:1.00,set:'drink'},
+ {cat:'drinks',es:'Coca-Cola',en:'Coca-Cola',img:'coca-cola',price:1.00,set:'drink'}
+];
+var HOURS=[[16,20],[11,21],[11,21],[11,21],[11,21],[11,21],[11,21]]; /* dom..sáb / Sun..Sat */
+/* Condimentos: 0 = Sin, 1 = Normal, 2 = Extra. [id, nivel inicial, mínimo] */
+var CONDS={
+ pollo:{e:'🍗',es:'Pollo',en:'Chicken'},res:{e:'🥩',es:'Res',en:'Beef'},camaron:{e:'🍤',es:'Camarón',en:'Shrimp'},
+ brocoli:{e:'🥦',es:'Brócoli',en:'Broccoli'},vegetales:{e:'🥕',es:'Vegetales',en:'Vegetables'},
+ salsa:{e:'🥣',es:'Salsa',en:'Sauce'},salsaNaranja:{e:'🍊',es:'Salsa de naranja',en:'Orange sauce'},
+ salsaAgridulce:{e:'🥣',es:'Salsa agridulce',en:'Sweet & sour sauce'},pimientos:{e:'🫑',es:'Pimientos',en:'Peppers'},
+ pina:{e:'🍍',es:'Piña',en:'Pineapple'},cebolla:{e:'🧅',es:'Cebolla',en:'Onion'},cebollin:{e:'🌿',es:'Cebollín',en:'Green onion'},
+ ajonjoli:{e:'🌾',es:'Ajonjolí',en:'Sesame'},huevo:{e:'🥚',es:'Huevo',en:'Egg'},fideos:{e:'🍜',es:'Fideos',en:'Noodles'},
+ arroz:{e:'🍚',es:'Arroz',en:'Rice'},papas:{e:'🍟',es:'Papas',en:'Fries'},sal:{e:'🧂',es:'Sal',en:'Salt'},
+ ketchup:{e:'🍅',es:'Ketchup',en:'Ketchup'},soya:{e:'🥢',es:'Salsa de soya',en:'Soy sauce'},picante:{e:'🌶️',es:'Picante',en:'Hot sauce'}};
+var SETS={
+ sweetSour:[['pollo',1,1],['salsaAgridulce',1,0],['pimientos',1,0],['pina',1,0],['cebolla',1,0],['ajonjoli',0,0],['picante',0,0],['soya',0,0]],
+ sesame:[['pollo',1,1],['salsa',1,0],['ajonjoli',1,0],['cebolla',0,0],['pimientos',0,0],['cebollin',0,0],['picante',0,0],['soya',0,0]],
+ chicken:[['pollo',1,1],['salsa',1,0],['cebolla',0,0],['pimientos',0,0],['ajonjoli',0,0],['cebollin',0,0],['picante',0,0],['soya',0,0]],
+ orange:[['pollo',1,1],['salsaNaranja',1,0],['picante',1,0],['ajonjoli',0,0],['cebolla',0,0],['pimientos',0,0],['cebollin',0,0],['soya',0,0]],
+ spicyChicken:[['pollo',1,1],['salsa',1,0],['picante',1,0],['cebolla',1,0],['pimientos',0,0],['ajonjoli',0,0],['cebollin',0,0],['soya',0,0]],
+ kungPao:[['pollo',1,0],['res',1,0],['salsa',1,0],['picante',1,0],['cebolla',1,0],['pimientos',1,0],['vegetales',0,0],['soya',0,0]],
+ mongolianChicken:[['pollo',1,1],['salsa',1,0],['picante',1,0],['cebolla',1,0],['cebollin',0,0],['ajonjoli',0,0],['pimientos',0,0],['soya',0,0]],
+ mongolianBeef:[['res',1,1],['salsa',1,0],['picante',1,0],['cebolla',1,0],['cebollin',0,0],['ajonjoli',0,0],['pimientos',0,0],['soya',0,0]],
+ brocChicken:[['pollo',1,1],['brocoli',1,0],['salsa',1,0],['cebolla',0,0],['ajonjoli',0,0],['cebollin',0,0],['picante',0,0],['soya',0,0]],
+ brocBeef:[['res',1,1],['brocoli',1,0],['salsa',1,0],['cebolla',0,0],['ajonjoli',0,0],['cebollin',0,0],['picante',0,0],['soya',0,0]],
+ brocShrimp:[['camaron',1,1],['brocoli',1,0],['salsa',1,0],['cebolla',0,0],['ajonjoli',0,0],['cebollin',0,0],['picante',0,0],['soya',0,0]],
+ vegChicken:[['pollo',1,1],['vegetales',1,0],['salsa',1,0],['cebolla',0,0],['brocoli',0,0],['ajonjoli',0,0],['picante',0,0],['soya',0,0]],
+ vegShrimp:[['camaron',1,1],['vegetales',1,0],['salsa',1,0],['cebolla',0,0],['brocoli',0,0],['ajonjoli',0,0],['picante',0,0],['soya',0,0]],
+ friedApp:[['salsaAgridulce',1,0],['soya',0,0],['picante',0,0],['cebollin',0,0],['ajonjoli',0,0]],
+ wings:[['pollo',1,1],['salsa',0,0],['picante',0,0],['ajonjoli',0,0],['cebollin',0,0]],
+ buffalo:[['pollo',1,1],['salsa',1,0],['picante',1,0],['ajonjoli',0,0],['cebollin',0,0]],
+ fries:[['papas',1,1],['sal',1,0],['ketchup',0,0],['picante',0,0]],
+ lmChicken:[['fideos',1,1],['pollo',1,0],['vegetales',1,0],['cebolla',0,0],['soya',1,0],['cebollin',0,0],['picante',0,0]],
+ lmBeef:[['fideos',1,1],['res',1,0],['vegetales',1,0],['cebolla',0,0],['soya',1,0],['cebollin',0,0],['picante',0,0]],
+ lmCombo:[['fideos',1,1],['pollo',1,0],['res',1,0],['camaron',1,0],['vegetales',1,0],['soya',1,0],['cebolla',0,0],['picante',0,0]],
+ lmShrimp:[['fideos',1,1],['camaron',1,0],['vegetales',1,0],['cebolla',0,0],['soya',1,0],['cebollin',0,0],['picante',0,0]],
+ lmVeg:[['fideos',1,1],['vegetales',1,0],['brocoli',0,0],['cebolla',0,0],['soya',1,0],['cebollin',0,0],['picante',0,0]],
+ frChicken:[['arroz',1,1],['pollo',1,0],['huevo',1,0],['vegetales',1,0],['soya',1,0],['cebolla',0,0],['cebollin',0,0],['picante',0,0]],
+ frBeef:[['arroz',1,1],['res',1,0],['huevo',1,0],['vegetales',1,0],['soya',1,0],['cebolla',0,0],['cebollin',0,0],['picante',0,0]],
+ frShrimp:[['arroz',1,1],['camaron',1,0],['huevo',1,0],['vegetales',1,0],['soya',1,0],['cebolla',0,0],['cebollin',0,0],['picante',0,0]],
+ frCombo:[['arroz',1,1],['pollo',1,0],['res',1,0],['camaron',1,0],['huevo',1,0],['vegetales',1,0],['soya',1,0],['picante',0,0]],
+ frVeg:[['arroz',1,1],['vegetales',1,0],['huevo',1,0],['brocoli',0,0],['soya',1,0],['cebolla',0,0],['cebollin',0,0],['picante',0,0]],
+ drink:[]};
+function condsOf(i){return SETS[MENU[i].set]||[]}
+function defaultMods(i){var o={};condsOf(i).forEach(function(d){o[d[0]]=d[1]});return o}
+function condName(id){return CONDS[id][LANG]}
+function lvlWord(v){return v===0?t('lvlNone'):v===1?t('lvlNormal'):t('lvlExtra')}
+function changeText(id,v,lang){var n=CONDS[id][lang],low=n.charAt(0).toLowerCase()+n.slice(1);
+ if(v===0)return (lang==='es'?'Sin ':'No ')+low;
+ if(v===2)return 'Extra '+low;
+ return (lang==='es'?'Con ':'Add ')+low}
+/* Solo los cambios contra lo que ya trae el platillo. */
+function condimentsFor(i,mods){var out=[];if(!mods)return out;
+ condsOf(i).forEach(function(d){var id=d[0],v=mods[id];
+  if(v===undefined||v===d[1])return;
+  out.push({id:id,nameEs:CONDS[id].es,nameEn:CONDS[id].en,level:v,
+   changeEs:changeText(id,v,'es'),changeEn:changeText(id,v,'en')})});
+ return out}
+function modStrings(i,mods){var out=[];if(!mods)return out;
+ condsOf(i).forEach(function(d){var id=d[0],base=d[1],v=mods[id];
+  if(v===undefined||v===base)return;
+  var n=condName(id),low=n.charAt(0).toLowerCase()+n.slice(1);
+  if(v===0)out.push({no:true,s:(LANG==='es'?'Sin ':'No ')+low});
+  else if(v===2)out.push({no:false,s:'Extra '+low});
+  else out.push({no:false,s:(LANG==='es'?'Con ':'Add ')+low})});
+ return out}
+function money(n){return '$'+n.toFixed(2)}
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
+function dishName(m){return (m.num?m.num+'. ':'')+(LANG==='es'?m.es:m.en)}
+function itemPrice(m,size){return m.cat==='specials'?(size==='dinner'?DINNER:LUNCH):m.price}
+function variantText(c){var m=MENU[c.i];if(m.cat!=='specials')return '';
+ return (c.size==='dinner'?t('dinner'):t('lunch'))+' · '+(c.side==='lo-mein'?t('loMein'):t('friedRice'))}
+
+/* ===== menú ===== */
+var CAT='all', cart=[], cur=-1, curMods={}, curSize='lunch', curSide='fried-rice', curQty=1, curNote='';
+function setLang(l){LANG=l;localStorage.setItem('ck-lang',l);document.documentElement.lang=l;
+ document.getElementById('langEs').className=l==='es'?'on':'';document.getElementById('langEn').className=l==='en'?'on':'';
+ document.querySelectorAll('[data-i]').forEach(function(e){e.textContent=t(e.dataset.i)});
+ document.getElementById('search').placeholder=t('search');
+ renderChips();render();renderHours();openState();updBar();}
+function setCat(c){CAT=c;renderChips();render();
+ if(c!=='all'){var el=document.getElementById('sec-'+c);if(el)el.scrollIntoView({behavior:'smooth',block:'start'})}}
+function renderChips(){var h='<button class="chip '+(CAT==='all'?'on':'')+'" onclick="setCat(\'all\')">'+t('all')+'</button>';
+ CATS.forEach(function(c){h+='<button class="chip '+(CAT===c.id?'on':'')+'" onclick="setCat(\''+c.id+'\')">'+c[LANG]+'</button>'});
+ document.getElementById('chips').innerHTML=h}
+function priceHTML(m){
+ if(m.cat==='specials')return '<span class="pr">'+money(LUNCH)+' / '+money(DINNER)+'<small>Lunch / Dinner</small></span>';
+ return '<span class="pr">'+money(m.price)+'</span>'}
+function descOf(m){return m.cat==='specials'?t('descSpecial'):m.cat==='appetizers'?t('descApp'):m.cat==='lo-mein'?t('descLoMein'):m.cat==='fried-rice'?t('descFriedRice'):t('descDrink')}
+function render(){var q=(document.getElementById('search').value||'').toLowerCase(),html='',any=false;
+ CATS.forEach(function(c){if(CAT!=='all'&&CAT!==c.id)return;
+  var items=MENU.map(function(m,i){return[m,i]}).filter(function(x){return x[0].cat===c.id&&(!q||x[0].es.toLowerCase().indexOf(q)>-1||x[0].en.toLowerCase().indexOf(q)>-1)});
+  if(!items.length)return;any=true;
+  html+='<section class="sec" id="sec-'+c.id+'"><h2>'+c[LANG]+'</h2>';
+  if(c.id==='specials')html+='<p class="note">'+t('specialsNote')+'</p>';
+  html+='<div class="grid">'+items.map(function(x){var m=x[0],i=x[1];
+   return '<button class="card" onclick="openDish('+i+')"><img src="assets/'+m.img+'.jpg" alt="'+esc(dishName(m))+'" loading="lazy">'
+   +'<span class="cb"><span class="nm">'+esc(dishName(m))+'</span><span class="ds">'+descOf(m)+'</span>'+priceHTML(m)+'</span></button>'}).join('')+'</div></section>'});
+ document.getElementById('menu').innerHTML=any?html:'<p class="empty">—</p>'}
+function fmtH(h){var ap=h>=12?'pm':'am',hh=h%12||12;return hh+':00 '+ap}
+function openState(){var now=new Date(),h=HOURS[now.getDay()],hr=now.getHours()+now.getMinutes()/60,open=hr>=h[0]&&hr<h[1];
+ var el=document.getElementById('openState');el.textContent=(open?'🟢 ':'🔴 ')+t(open?'openNow':'closedNow')+' · '+fmtH(h[0])+'–'+fmtH(h[1]);el.className='openbadge '+(open?'open':'closed')}
+function renderHours(){var today=new Date().getDay(),order=[1,2,3,4,5,6,0],h='';
+ order.forEach(function(d){h+='<li class="'+(d===today?'today':'')+'"><span>'+t('days')[d]+'</span><span>'+fmtH(HOURS[d][0])+' – '+fmtH(HOURS[d][1])+'</span></li>'});
+ document.getElementById('hours').innerHTML=h}
+/* ===== armar platillo ===== */
+function openDish(i){cur=i;curMods=defaultMods(i);curSize='lunch';curSide='fried-rice';curQty=1;curNote='';
+ var m=MENU[i];
+ document.getElementById('sheet').innerHTML='<div class="body">'
+ +'<div style="display:flex;align-items:center"><h2>'+esc(dishName(m))+'</h2><button class="x" onclick="closeSheet()" aria-label="Cerrar">✕</button></div>'
+ +'<img class="sheetimg" src="assets/'+m.img+'.jpg" alt="'+esc(dishName(m))+'">'
+ +(m.cat==='specials'
+   ?'<h3>'+t('size')+'</h3><div class="pillrow"><button class="pill '+(curSize==='lunch'?'on':'')+'" id="szL" onclick="setSize(\'lunch\')">'+t('lunch')+'<small>'+money(LUNCH)+'</small></button><button class="pill '+(curSize==='dinner'?'on':'')+'" id="szD" onclick="setSize(\'dinner\')">'+t('dinner')+'<small>'+money(DINNER)+'</small></button></div>'
+    +'<h3>'+t('side')+'</h3><div class="pillrow"><button class="pill '+(curSide==='fried-rice'?'on':'')+'" id="sdF" onclick="setSide(\'fried-rice\')">'+t('friedRice')+'</button><button class="pill '+(curSide==='lo-mein'?'on':'')+'" id="sdL" onclick="setSide(\'lo-mein\')">'+t('loMein')+'</button></div>'
+   :'')
+ +'<div id="condWrap"></div>'
+ +'<h3>'+t('note')+'</h3><div class="field" style="margin-top:0"><input id="itemNote" type="text" maxlength="240" placeholder="'+t('notePh')+'" oninput="curNote=this.value"></div>'
+ +'<h3>'+t('qty')+'</h3><div class="stepper"><button type="button" onclick="chgQty(-1)" aria-label="'+t('lessOf')+'">−</button><span class="v" id="qtyV">1</span><button type="button" onclick="chgQty(1)" aria-label="'+t('moreOf')+'">+</button></div>'
+ +'<button class="btn btn-red" id="addBtn" onclick="addToCart()">'+t('add')+' · '+money(itemPrice(m,curSize))+'</button>'
+ +'</div>';
+ showSheet();renderConds();}
+function setSize(s){curSize=s;document.getElementById('szL').className='pill '+(s==='lunch'?'on':'');document.getElementById('szD').className='pill '+(s==='dinner'?'on':'');updAddBtn()}
+function setSide(s){curSide=s;document.getElementById('sdF').className='pill '+(s==='fried-rice'?'on':'');document.getElementById('sdL').className='pill '+(s==='lo-mein'?'on':'')}
+function chgQty(d){curQty=Math.max(1,Math.min(30,curQty+d));document.getElementById('qtyV').textContent=curQty;updAddBtn()}
+function updAddBtn(){var m=MENU[cur],b=document.getElementById('addBtn');if(b)b.textContent=t('add')+' · '+money(itemPrice(m,curSize)*curQty)}
+function chgCond(id,d){var def=condsOf(cur).filter(function(x){return x[0]===id})[0];if(!def)return;
+ curMods[id]=Math.max(def[2],Math.min(2,curMods[id]+d));renderConds()}
+function resetConds(){curMods=defaultMods(cur);renderConds()}
+function renderConds(){var wrap=document.getElementById('condWrap');if(!wrap)return;
+ if(!condsOf(cur).length){wrap.innerHTML='';return}
+ var rows=condsOf(cur).map(function(d){var id=d[0],min=d[2],v=curMods[id],c=CONDS[id];
+  var cls=v===0?' is-off':v===2?' is-extra':'';
+  return '<div class="cond'+cls+'"><span class="ce" aria-hidden="true">'+c.e+'</span>'
+  +'<span class="ci"><b>'+condName(id)+'</b><span>'+lvlWord(v)+'<span class="dots" aria-hidden="true"><i class="'+(v>=1?'on':'')+'"></i><i class="'+(v>=2?'on':'')+'"></i></span></span></span>'
+  +'<span class="stepper"><button type="button" '+(v<=min?'disabled':'')+' onclick="chgCond(\''+id+'\',-1)" aria-label="'+t('lessOf')+' '+condName(id)+'">−</button>'
+  +'<span class="v">'+v+'</span>'
+  +'<button type="button" '+(v>=2?'disabled':'')+' onclick="chgCond(\''+id+'\',1)" aria-label="'+t('moreOf')+' '+condName(id)+'">+</button></span></div>'}).join('');
+ var mods=modStrings(cur,curMods);
+ wrap.innerHTML='<h3>'+t('buildDish')+' <span aria-hidden="true">−&nbsp;+</span></h3><p style="font-size:13px;color:var(--mut);margin:-4px 0 10px;line-height:1.45">'+t('buildHint')+'</p>'
+ +'<div style="display:flex;justify-content:flex-end;margin-bottom:8px">'+(mods.length?'<button type="button" class="resetbtn" onclick="resetConds()">'+t('reset')+'</button>':'')+'</div>'
+ +rows
+ +'<div class="modbox"><span class="ml">'+t('yourWay')+'</span>'
+ +(mods.length?'<div class="modchips">'+mods.map(function(m){return '<span'+(m.no?' class="no"':'')+'>'+esc(m.s)+'</span>'}).join('')+'</div>':'<p>'+t('asIs')+'</p>')
+ +'<p>'+t('extrasNote')+'</p></div>'}
+function addToCart(){var m=MENU[cur];
+ cart.push({i:cur,qty:curQty,price:itemPrice(m,curSize),size:m.cat==='specials'?curSize:null,side:m.cat==='specials'?curSide:null,mods:Object.assign({},curMods),note:curNote.trim()});
+ closeSheet();updBar();openCart()}
+function lineTotal(c){return c.price*c.qty}
+function cartTotal(){return cart.reduce(function(s,c){return s+lineTotal(c)},0)}
+function cartCount(){return cart.reduce(function(s,c){return s+c.qty},0)}
+function updBar(){var n=cartCount(),bar=document.getElementById('bar');
+ bar.className=n?'show':'';
+ document.getElementById('barCnt').textContent=n;
+ document.getElementById('barTot').textContent=money(cartTotal())}
+function lineHTML(c,idx){var m=MENU[c.i],md=modStrings(c.i,c.mods),v=variantText(c);
+ var h='<div class="line"><img src="assets/'+m.img+'.jpg" alt="">'
+ +'<div class="li"><b>'+c.qty+' × '+esc(dishName(m))+'</b>'
+ +'<div class="var">'+(v?v+' · ':'')+money(c.price)+' '+t('each')+'</div>'
+ +(md.length?'<div class="chips2">'+md.map(esc).join(' · ')+'</div>':'')
+ +(c.note?'<div class="note">“'+esc(c.note)+'”</div>':'')
+ +(idx!==null?'<span class="qtyctl"><button onclick="chgLineQty('+idx+',-1)" aria-label="−">−</button><span>'+c.qty+'</span><button onclick="chgLineQty('+idx+',1)" aria-label="+">+</button></span>':'')
+ +'</div><span class="lt">'+money(lineTotal(c))+'</span>'
+ +(idx!==null?'<button class="rm" onclick="rmLine('+idx+')" aria-label="Quitar">✕</button>':'')
+ +'</div>';
+ return h}
+function chgLineQty(idx,d){cart[idx].qty=Math.max(1,Math.min(30,cart[idx].qty+d));updBar();openCart()}
+function rmLine(idx){cart.splice(idx,1);updBar();openCart()}
+function totsHTML(total){return '<div class="tots"><div class="row"><span>'+t('subtotal')+'</span><span>'+money(total)+'</span></div>'
+ +'<div class="row big"><span>'+t('beforeTax')+'</span><span>'+money(total)+'</span></div>'
+ +'<p class="fine">'+t('taxNote')+'</p></div>'}
+function openCart(){if(!cart.length){closeSheet();return}
+ document.getElementById('sheet').innerHTML='<div class="body">'
+ +'<div style="display:flex;align-items:center"><h2>'+t('yourOrder')+'</h2><button class="x" onclick="closeSheet()" aria-label="Cerrar">✕</button></div>'
+ +cart.map(function(c,i){return lineHTML(c,i)}).join('')
+ +totsHTML(cartTotal())
+ +'<button class="btn btn-red" onclick="openCheckout(false)">✅ '+t('confirm')+' · '+money(cartTotal())+'</button>'
+ +'<button class="btn btn-ghost" onclick="openPayMock()">💳 '+t('payTest')+' · '+money(cartTotal())+'</button>'
+ +'<a class="btn btn-ghost" href="tel:+15017993484">📞 '+t('callOrder')+' · (501) 799-3484</a>'
+ +'</div>';
+ showSheet()}
+function openPayMock(){
+ document.getElementById('sheet').innerHTML='<div class="body" style="text-align:center">'
+ +'<div style="display:flex;align-items:center;text-align:left"><h2>'+t('payMockTitle')+'</h2><button class="x" onclick="closeSheet()" aria-label="Cerrar">✕</button></div>'
+ +'<p style="color:var(--mut);line-height:1.55;margin:10px 0;text-align:left">'+t('payMockBody')+'</p>'
+ +'<div class="paymock" style="text-align:left"><b>'+t('payMockCash')+'</b><br>$ChinaKing<br><br><b>'+t('payMockZelle')+'</b><br>China King · (501) 799-3484<br><br><b>'+t('payMockCard')+'</b><br>•••• •••• •••• 4242 · 12/30</div>'
+ +'<p style="margin-top:10px;font-weight:800">'+t('beforeTax')+': '+money(cartTotal())+'</p>'
+ +'<button class="btn btn-red" onclick="openCart()">'+t('gotIt')+'</button></div>';
+ showSheet()}
+function showSheet(){document.getElementById('wrap').className='show';document.getElementById('sheet').scrollTop=0}
+function closeSheet(){document.getElementById('wrap').className=''}
+
+/* ===== pedido: payload, envío, WhatsApp de respaldo ===== */
+var custName='', custPhone='', orderKey=null, orderSending=false;
+function newOrderKey(){
+ var r='';
+ try{var a=new Uint8Array(8);crypto.getRandomValues(a);
+  a.forEach(function(b){r+=('0'+b.toString(16)).slice(-2)})}catch(e){r=''}
+ if(r.length!==16){r='';var hex='0123456789abcdef';for(var i=0;i<16;i++)r+=hex[Math.floor(Math.random()*16)]}
+ return 'ck-page-'+Date.now().toString(36)+'-'+r}
+function orderPayload(){
+ return {idempotencyKey:orderKey||(orderKey=newOrderKey()),
+  customerName:custName,customerPhone:custPhone,language:LANG,source:'page',
+  paymentStatus:'due',notes:'',taxCents:0,
+  totalCents:Math.round(cartTotal()*100),
+  items:cart.map(function(c){var m=MENU[c.i];
+   var item={menuItemId:m.num?('special-'+m.num):(m.img||('item-'+c.i)),
+    nameEs:m.es,nameEn:m.en,quantity:c.qty,
+    size:c.size||null,side:c.side||null,
+    unitPriceCents:Math.round(c.price*100),
+    condiments:condimentsFor(c.i,c.mods)};
+   if(m.num)item.number=m.num;
+   if(c.note)item.note=c.note.slice(0,240);
+   return item})}}
+function whatsappURL(){
+ var txt='CHINA KING — '+(LANG==='es'?'Pedido para recoger':'Pickup order')+'\n'
+  +(LANG==='es'?'Nombre':'Name')+': '+custName+'\n'
+  +(LANG==='es'?'Teléfono':'Phone')+': '+custPhone+'\n'
+  +cart.map(function(c){var m=MENU[c.i],md=modStrings(c.i,c.mods),v=variantText(c);
+    return c.qty+' x '+dishName(m)+(v?' ('+v+')':'')+(md.length?' ['+md.join(', ')+']':'')
+     +(c.note?' — '+c.note:'')+' — '+money(lineTotal(c))}).join('\n')
+  +'\n'+t('beforeTax')+': '+money(cartTotal());
+ return 'https://wa.me/15017993484?text='+encodeURIComponent(txt)}
+function openCheckout(failed){
+ if(!cart.length){openCart();return}
+ if(!orderKey)orderKey=newOrderKey();
+ document.getElementById('sheet').innerHTML='<div class="body">'
+ +'<div style="display:flex;align-items:center"><h2>'+t('checkoutTitle')+'</h2><button class="x" onclick="closeSheet()" aria-label="Cerrar">✕</button></div>'
+ +'<p style="color:var(--mut);line-height:1.55;margin:8px 0 0">'+t('checkoutHint')+'</p>'
+ +'<div class="field"><label for="custName">'+t('yourName')+'</label>'
+ +'<input id="custName" type="text" autocomplete="name" maxlength="80" placeholder="'+t('namePh')+'" value="'+esc(custName)+'">'
+ +'<span class="ferr" id="nameErr">'+t('needName')+'</span></div>'
+ +'<div class="field"><label for="custPhone">'+t('yourPhone')+'</label>'
+ +'<input id="custPhone" type="tel" autocomplete="tel" inputmode="tel" maxlength="30" placeholder="'+t('phonePh')+'" value="'+esc(custPhone)+'">'
+ +'<span class="ferr" id="phoneErr">'+t('needPhone')+'</span></div>'
+ +'<h3>'+t('paySummary')+'</h3>'
+ +cart.map(function(c){return lineHTML(c,null)}).join('')
+ +totsHTML(cartTotal())
+ +'<p style="color:var(--mut);font-size:13.5px;line-height:1.5;margin-top:10px">'+t('pickup')+'</p>'
+ +(failed?'<div class="errbox" id="sendErr"><span aria-hidden="true">⚠️</span><span><b>'+t('sendFail')+'</b> '+t('sendFailBody')+'</span></div>':'')
+ +'<div style="display:grid;gap:0;margin-top:16px">'
+ +(failed?'<a class="btn btn-wa" target="_blank" rel="noopener" href="'+whatsappURL()+'">💬 '+t('whatsappOrder')+'</a>':'')
+ +'<button class="btn btn-red" id="sendBtn" onclick="submitOrder()">✅ '+(failed?t('retry'):t('sendOrder'))+' · '+money(cartTotal())+'</button>'
+ +'<button class="btn btn-ghost" onclick="openCart()">'+t('back')+'</button>'
+ +'</div></div>';
+ showSheet();
+ if(failed){var e=document.getElementById('sendErr');if(e)e.scrollIntoView({block:'center'})}}
+function submitOrder(){
+ if(orderSending||!cart.length)return;
+ var nameEl=document.getElementById('custName'),phoneEl=document.getElementById('custPhone');
+ custName=nameEl.value.trim().slice(0,80);
+ custPhone=phoneEl.value.trim().slice(0,30);
+ var nameOk=custName.length>=1,phoneOk=custPhone.replace(/\D/g,'').length>=7;
+ nameEl.classList.toggle('bad',!nameOk);phoneEl.classList.toggle('bad',!phoneOk);
+ document.getElementById('nameErr').classList.toggle('show',!nameOk);
+ document.getElementById('phoneErr').classList.toggle('show',!phoneOk);
+ if(!nameOk){nameEl.focus();return}
+ if(!phoneOk){phoneEl.focus();return}
+ orderSending=true;
+ var btn=document.getElementById('sendBtn');
+ btn.disabled=true;btn.innerHTML='<span class="spin" aria-hidden="true"></span> '+t('sending');
+ var sentLines=cart.map(function(c){return lineHTML(c,null)}).join(''),sentTotal=cartTotal();
+ var ctrl=(typeof AbortController!=='undefined')?new AbortController():null;
+ var timer=ctrl?setTimeout(function(){ctrl.abort()},15000):null;
+ fetch(API_BASE+'/api/orders',{
+  method:'POST',headers:{'content-type':'application/json'},
+  body:JSON.stringify(orderPayload()),
+  signal:ctrl?ctrl.signal:undefined
+ }).then(function(res){
+  return res.text().then(function(txt){
+   var body=null;try{body=JSON.parse(txt)}catch(e){}
+   if(!res.ok||!body)throw new Error('send failed');
+   var data=body.data||body;
+   if(!data||!data.code)throw new Error('no order code');
+   return data});
+ }).then(function(data){
+  orderSending=false;if(timer)clearTimeout(timer);
+  cart=[];orderKey=null;updBar();
+  document.getElementById('sheet').innerHTML='<div class="body" style="text-align:center;padding-top:26px">'
+  +'<div class="bigcheck" aria-hidden="true">✅</div>'
+  +'<h2 style="margin-top:8px">'+t('orderSent')+'</h2>'
+  +'<p style="color:var(--mut);line-height:1.55;margin:10px 0 0">'+t('orderSentBody')+'</p>'
+  +'<p style="margin-top:16px;font-weight:800">'+t('yourCode')+'</p>'
+  +'<div class="codebox">'+esc(data.code)+'</div>'
+  +'<p style="font-weight:700">'+esc(custName)+' · '+esc(custPhone)+'</p>'
+  +'<p style="margin-top:6px;font-size:16px">'+t('beforeTax')+': <b>'+money(sentTotal)+'</b></p>'
+  +'<p style="color:var(--mut);font-size:13.5px;line-height:1.5;margin-top:8px">'+t('payPickup')+'</p>'
+  +'<div style="text-align:left;margin-top:14px">'+sentLines+'</div>'
+  +'<button class="btn btn-red" onclick="closeSheet()">'+t('backMenu')+'</button>'
+  +'<a class="btn btn-ghost" href="tel:+15017993484">📞 '+t('callOrder')+' · (501) 799-3484</a>'
+  +'</div>';
+  showSheet();
+ }).catch(function(){
+  orderSending=false;if(timer)clearTimeout(timer);
+  openCheckout(true);
+ });
+}
+/* ===== init ===== */
+setLang(LANG);
+</script>
+</body>
+</html>
