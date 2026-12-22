@@ -143,7 +143,7 @@ calmBody:'Cuando un cliente pida en la página, el pedido aparecerá aquí arrib
 testOrder:'Pedido de prueba',testOk:'Pedido de prueba creado. Revisa el sonido y la etiqueta.',
 soundOn:'Sonido activado',soundOff:'Activar sonido',autoPrint:'Impresión automática',autoPrintHint:'Al llegar un pedido, se abre su etiqueta para imprimir.',
 logout:'Bloquear estación',changePin:'Cambiar PIN',pinTitle:'PIN de la estación',pinHint:'Escribe el PIN del personal para desbloquear esta tablet.',
-pinCreateTitle:'Crear el PIN de la estación',pinCreateHint:'Todavía no hay PIN. Crea uno de 4 a 8 números. El personal lo escribe una vez en la tablet y la estación queda desbloqueada por 30 días.',
+pinCreateTitle:'Crear el PIN de la estación',pinCreateHint:'Todavía no hay PIN. Crea uno de 4 a 8 números. El personal lo escribe una vez en la tablet y la estación queda desbloqueada por 30 días.',pinChangeHint:'Escribe el PIN actual y el nuevo PIN para cambiarlo.',
 pinNew:'Nuevo PIN de 4 a 8 números',pinCurrent:'PIN actual',pinSave:'Guardar PIN',pinSaved:'PIN guardado. Las tablets desbloqueadas antes tendrán que escribir el PIN nuevo.',
 pinWrong:'PIN incorrecto. Intenta otra vez.',pinLocked:'Demasiados intentos. Espera 5 minutos.',pinNeed:'Escribe el PIN (4 a 8 números).',
 pinMismatch:'Los PIN no coinciden.',pinConfirm:'Repite el PIN nuevo',unlock:'Desbloquear',enter:'Entrar',
@@ -165,7 +165,7 @@ calmBody:'When a customer orders on the page, the order will appear here at the 
 testOrder:'Test order',testOk:'Test order created. Check the sound and label.',
 soundOn:'Sound on',soundOff:'Turn sound on',autoPrint:'Auto print',autoPrintHint:'When an order arrives, its label opens for printing.',
 logout:'Lock station',changePin:'Change PIN',pinTitle:'Station PIN',pinHint:'Enter the staff PIN to unlock this tablet.',
-pinCreateTitle:'Create the station PIN',pinCreateHint:'There is no PIN yet. Create one of 4 to 8 digits. Staff enter it once on the tablet and the station stays unlocked for 30 days.',
+pinCreateTitle:'Create the station PIN',pinCreateHint:'There is no PIN yet. Create one of 4 to 8 digits. Staff enter it once on the tablet and the station stays unlocked for 30 days.',pinChangeHint:'Enter the current PIN and the new PIN to change it.',
 pinNew:'New PIN, 4 to 8 digits',pinCurrent:'Current PIN',pinSave:'Save PIN',pinSaved:'PIN saved. Tablets unlocked before will need the new PIN.',
 pinWrong:'Wrong PIN. Try again.',pinLocked:'Too many tries. Wait 5 minutes.',pinNeed:'Enter the PIN (4 to 8 digits).',
 pinMismatch:'The PINs do not match.',pinConfirm:'Repeat the new PIN',unlock:'Unlock',enter:'Enter',
@@ -428,7 +428,7 @@ function renderAll(){
   + '<button class="' + (tab === 'hist' ? 'on' : '') + '" onclick="setTab(\'hist\')">' + t('ordersHist') + '<span class="bdg">' + histOrders.length + '</span></button></div>'
   + '<div class="toolbar" id="toolbar"></div>'
   + '<div id="list"></div>'
-  + '<div class="section"><h3>🔑 ' + t('changePin') + '</h3><p>' + t('pinCreateHint').split('.')[0] + '.</p>'
+  + '<div class="section"><h3>🔑 ' + t('changePin') + '</h3><p>' + t('pinChangeHint') + '</p>'
   + '<input id="pinCur" type="password" inputmode="numeric" autocomplete="off" maxlength="8" placeholder="' + t('pinCurrent') + '">'
   + '<input id="pinNew" type="password" inputmode="numeric" autocomplete="off" maxlength="8" placeholder="' + t('pinNew') + '">'
   + '<input id="pinNew2" type="password" inputmode="numeric" autocomplete="off" maxlength="8" placeholder="' + t('pinConfirm') + '">'
