@@ -189,7 +189,7 @@ function money(c){return '$'+(c/100).toFixed(2)}
 var token = localStorage.getItem('china-king-station-token') || '';
 var tokenExp = parseInt(localStorage.getItem('china-king-station-token-exp') || '0', 10);
 var unlocked = false, pinNeeded = false, pinConfigured = true;
-var orders = [], history = [], knownCodes = {}, flashCodes = {}, tab = 'new';
+var orders = [], histOrders = [], knownCodes = {}, flashCodes = {}, tab = 'new';
 var firstLoad = true;
 var soundOn = localStorage.getItem('china-king-sound') === '1';
 var autoPrint = localStorage.getItem('china-king-auto-print') === '1';
@@ -338,7 +338,7 @@ function fetchOrders(){
    if(autoPrint) fresh.slice().reverse().forEach(function(o){ printOrder(o, true); });
   }
  }).catch(function(){ var el = document.getElementById('liveLine'); if(el) el.textContent = '⚠️ ' + t('errLoad'); });
- apiJSON('/api/orders?status=ready').then(function(b){ var r = normOrders(b); return apiJSON('/api/orders?status=cancelled').then(function(c){ history = r.concat(normOrders(c)); renderAll(); }); }).catch(function(){});
+ apiJSON('/api/orders?status=ready').then(function(b){ var r = normOrders(b); return apiJSON('/api/orders?status=cancelled').then(function(c){ histOrders = r.concat(normOrders(c)); renderAll(); }); }).catch(function(){});
 }
 function showBanner(n){
  var b = document.getElementById('banner'); if(!b) return;
@@ -425,7 +425,7 @@ function renderAll(){
  var oldest = orders.length ? orders[orders.length - 1] : null;
  var h = '<div class="banner" id="banner"></div>'
   + '<div class="tabs"><button class="' + (tab === 'new' ? 'on' : '') + '" onclick="setTab(\'new\')">' + t('ordersNew') + '<span class="bdg">' + orders.length + '</span></button>'
-  + '<button class="' + (tab === 'hist' ? 'on' : '') + '" onclick="setTab(\'hist\')">' + t('ordersHist') + '<span class="bdg">' + history.length + '</span></button></div>'
+  + '<button class="' + (tab === 'hist' ? 'on' : '') + '" onclick="setTab(\'hist\')">' + t('ordersHist') + '<span class="bdg">' + histOrders.length + '</span></button></div>'
   + '<div class="toolbar" id="toolbar"></div>'
   + '<div id="list"></div>'
   + '<div class="section"><h3>🔑 ' + t('changePin') + '</h3><p>' + t('pinCreateHint').split('.')[0] + '.</p>'
@@ -476,8 +476,8 @@ function renderList(){
   }
   el.innerHTML = orders.map(function(o){ return orderCard(o); }).join('');
  } else {
-  if(!history.length){ el.innerHTML = '<div class="empty">' + t('histEmpty') + '</div>'; return; }
-  el.innerHTML = history.map(function(o){
+  if(!histOrders.length){ el.innerHTML = '<div class="empty">' + t('histEmpty') + '</div>'; return; }
+  el.innerHTML = histOrders.map(function(o){
    var st = o.status === 'ready' ? '<span class="badge ready">' + t('readyBadge') + '</span>' : '<span class="badge cancel">' + t('cancelBadge') + '</span>';
    return '<div class="hrow"><div class="h1"><b>' + esc(o.code) + '</b>' + st + (o.source === 'test' ? '<span class="badge test">' + t('test') + '</span>' : '')
     + '<span style="margin-left:auto;font-weight:800">' + money(o.totalCents) + '</span></div>'
@@ -515,7 +515,7 @@ function orderCard(o){
 function setTab(x){ tab = x; renderAll(); }
 function updateClocks(){
  document.querySelectorAll('[data-wait]').forEach(function(el){
-  var o = orders.concat(history).find(function(x){ return x.code === el.dataset.wait; });
+  var o = orders.concat(histOrders).find(function(x){ return x.code === el.dataset.wait; });
   if(!o) return;
   var m = waitMin(o);
   el.textContent = waitText(o);
@@ -541,7 +541,7 @@ function twoTap(btn, fn){
 }
 
 /* ===== acciones ===== */
-function findOrder(code){ return orders.concat(history).find(function(o){ return o.code === code; }); }
+function findOrder(code){ return orders.concat(histOrders).find(function(o){ return o.code === code; }); }
 function printOrderByCode(code, auto){ var o = findOrder(code); if(o) printOrder(o, auto); }
 function printOrder(o, auto){
  var pa = document.getElementById('printArea');
