@@ -1,0 +1,692 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>China King — Estación de cocina</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--red:#a31226;--red2:#7d0c1d;--gold:#d9a441;--gold2:#f2c14e;--bg:#1d1210;--card:#2a1c17;--card2:#fffdf7;--ink:#f5ead6;--mut:#c9b8a3;--line:#4a342a;--green:#2e9e5b}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:var(--bg);color:var(--ink);padding-bottom:40px}
+button{font-family:inherit;cursor:pointer}
+a{color:var(--gold2)}
+header{background:linear-gradient(180deg,var(--red2),var(--red));padding:12px 14px;position:sticky;top:0;z-index:20;box-shadow:0 2px 10px rgba(0,0,0,.4)}
+header .row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.logo{font-size:22px;font-weight:900;letter-spacing:2px}
+.logo span{color:var(--gold2)}
+.live{font-size:12.5px;opacity:.9}
+.lang{margin-left:auto;display:flex;border:1px solid rgba(255,255,255,.5);border-radius:999px;overflow:hidden}
+.lang button{background:transparent;color:#fff;border:0;padding:6px 11px;font-weight:700;font-size:13px}
+.lang button.on{background:#fff;color:var(--red)}
+main{max-width:860px;margin:0 auto;padding:12px}
+.banner{display:none;background:var(--gold);color:#241a12;font-weight:900;font-size:19px;text-align:center;padding:13px;border-radius:12px;margin-bottom:12px;animation:pop .3s ease}
+.banner.show{display:block}
+@keyframes pop{from{transform:scale(.96);opacity:.4}to{transform:scale(1);opacity:1}}
+.flash{animation:flash 4.5s ease}
+@keyframes flash{0%,100%{box-shadow:0 0 0 0 rgba(242,193,78,0)}15%{box-shadow:0 0 0 5px var(--gold2)}}
+.tabs{display:flex;gap:8px;margin-bottom:12px}
+.tabs button{flex:1;padding:12px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font-size:16px;font-weight:800}
+.tabs button.on{background:var(--red);border-color:var(--red);color:#fff}
+.tabs .bdg{background:var(--gold2);color:var(--red2);border-radius:999px;padding:1px 8px;font-size:13px;margin-left:4px}
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.tbtn{flex:1;min-width:140px;padding:11px 10px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font-size:14px;font-weight:700}
+.tbtn.on{background:#3d2b12;border-color:var(--gold);color:var(--gold2)}
+.tbtn.warn{border-color:#7a2b2b;color:#ffb3b3}
+/* order card */
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:14px}
+.card .chead{display:flex;align-items:flex-start;gap:10px}
+.card .code{font-size:26px;font-weight:900;letter-spacing:1px;color:var(--gold2)}
+.badge{display:inline-block;font-size:12px;font-weight:800;padding:3px 9px;border-radius:999px;background:var(--gold);color:#241a12;margin-left:6px;vertical-align:4px}
+.badge.test{background:#fff;color:#a31226;border:2px solid #a31226}
+.badge.ready{background:var(--green);color:#fff}
+.badge.cancel{background:#666;color:#fff}
+.wait{margin-left:auto;text-align:right;flex:none}
+.wait .wt{font-size:20px;font-weight:900;padding:4px 10px;border-radius:10px;background:#3a2a1c;display:inline-block}
+.wait .wt.gold{background:#6b4d05;color:#ffe9a8}
+.wait .wt.red{background:#8f1d1d;color:#ffd7d7}
+.wait .wc{font-size:11.5px;color:var(--mut);margin-top:3px}
+.cust{font-size:16px;margin-top:8px;line-height:1.5}
+.cust a{color:var(--gold2);font-weight:800;text-decoration:none}
+.items{margin-top:10px;border-top:1px dashed var(--line);padding-top:10px}
+.il{display:flex;justify-content:space-between;gap:10px;font-size:15px;padding:3px 0}
+.il .in{line-height:1.4}
+.il .sub{font-size:13px;color:var(--mut)}
+.il .chg{font-size:13.5px;color:var(--gold2);font-weight:700}
+.il .nt{font-size:13px;color:var(--mut);font-style:italic}
+.il .tot{font-weight:800;white-space:nowrap}
+.total{display:flex;justify-content:space-between;font-size:18px;font-weight:900;border-top:1px dashed var(--line);margin-top:8px;padding-top:10px}
+.paybadge{display:inline-block;margin-top:8px;font-size:13px;font-weight:800;padding:5px 10px;border-radius:8px;background:#3d2b12;color:var(--gold2)}
+.printst{font-size:12.5px;color:var(--mut);margin-top:6px}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.actions button{padding:13px 8px;border-radius:12px;border:0;font-size:15px;font-weight:800}
+.btn-print{background:var(--gold);color:#241a12}
+.btn-ready{background:var(--green);color:#fff}
+.btn-png{background:#fff;color:#241a12}
+.btn-cancel{background:#5b5348;color:#fff}
+.btn-del{background:transparent;border:1.5px solid #7a2b2b!important;color:#ffb3b3}
+.btn-wide{grid-column:1/-1}
+/* history rows */
+.hrow{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:10px}
+.hrow .h1{display:flex;gap:8px;align-items:center;font-size:15px;flex-wrap:wrap}
+.hrow .h2{font-size:13px;color:var(--mut);margin-top:4px;line-height:1.5}
+.hrow .hact{display:flex;gap:6px;flex-wrap:wrap;margin-top:9px}
+.hrow .hact button{padding:8px 12px;border-radius:9px;border:1.5px solid var(--line);background:#3a2a1c;color:var(--ink);font-size:13.5px;font-weight:700}
+.empty{text-align:center;color:var(--mut);padding:40px 16px;line-height:1.6;font-size:16px}
+/* PIN */
+.pinwrap{max-width:420px;margin:30px auto;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px 18px;text-align:center}
+.pinwrap h2{font-size:21px;color:var(--gold2);margin-bottom:8px}
+.pinwrap p{font-size:14px;color:var(--mut);line-height:1.55;margin-bottom:14px}
+.pinwrap input{width:100%;padding:14px;font-size:26px;text-align:center;letter-spacing:10px;border:1.5px solid var(--line);border-radius:12px;background:#1d1210;color:#fff}
+.pinwrap .err{color:#ff9a9a;font-size:14px;min-height:20px;margin-top:8px}
+.pinwrap .btn{width:100%;padding:14px;border-radius:12px;border:0;background:var(--red);color:#fff;font-size:16px;font-weight:800;margin-top:8px}
+.pinwrap .btn:disabled{opacity:.5}
+.pinwrap .btn2{width:100%;padding:12px;border-radius:12px;border:1.5px solid var(--line);background:transparent;color:var(--ink);font-size:14px;font-weight:700;margin-top:8px}
+.keypad{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px}
+.keypad button{padding:15px 0;font-size:22px;font-weight:800;border-radius:12px;border:1.5px solid var(--line);background:#3a2a1c;color:#fff}
+/* ticket preview */
+.ticket{background:var(--card2);color:#16110d;border-radius:8px;padding:16px 14px;font-family:"Courier New",ui-monospace,monospace;margin-top:12px;font-size:14px;line-height:1.5}
+.ticket .th1{text-align:center;font-weight:900;font-size:22px;letter-spacing:2px}
+.ticket .th2{text-align:center;font-weight:700;letter-spacing:3px;font-size:13px;margin-top:2px}
+.ticket .tbox{border:2px solid #16110d;text-align:center;font-weight:900;padding:3px;margin:6px 0}
+.ticket .tcode{text-align:center;font-weight:900;font-size:30px;letter-spacing:2px;margin:4px 0}
+.ticket .tmeta{text-align:center;font-size:12.5px;color:#5a4a38}
+.ticket hr{border:0;border-top:2px dashed #8a7a63;margin:8px 0}
+.ticket .trow{display:flex;justify-content:space-between;gap:8px}
+.ticket .tind{padding-left:14px;font-size:13px;color:#3d3226}
+.ticket .tchg{padding-left:14px;font-weight:700;font-size:13px}
+.ticket .ttot{display:flex;justify-content:space-between;font-weight:900;font-size:18px}
+.ticket .tpay{border:2px solid #16110d;text-align:center;font-weight:900;padding:6px;margin-top:8px}
+.ticket .tfin{text-align:center;font-size:12.5px;margin-top:8px}
+.section{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-top:14px}
+.section h3{color:var(--gold2);font-size:16px;margin-bottom:8px}
+.section p{font-size:13.5px;color:var(--mut);line-height:1.55}
+.section input{width:100%;padding:12px;font-size:20px;text-align:center;letter-spacing:8px;border:1.5px solid var(--line);border-radius:10px;background:#1d1210;color:#fff;margin:8px 0}
+.section .btn{padding:12px 16px;border-radius:10px;border:0;background:var(--red);color:#fff;font-size:15px;font-weight:800}
+.section .btn:disabled{opacity:.5}
+.msg{font-size:13.5px;margin-top:8px;min-height:18px}
+.msg.ok{color:#8fe6ae}.msg.err{color:#ff9a9a}
+#printArea{display:none}
+@media print{
+ body{background:#fff}
+ body *{visibility:hidden}
+ #printArea,#printArea *{visibility:visible}
+ #printArea{display:block;position:absolute;left:0;top:0;width:100%}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="row">
+    <div><div class="logo">CHINA <span>KING</span></div><div class="live" id="liveLine">Estación de cocina</div></div>
+    <div class="lang"><button id="langEs" class="on" onclick="setLang('es')">ES</button><button id="langEn" onclick="setLang('en')">EN</button></div>
+  </div>
+</header>
+<main id="app"></main>
+<div id="printArea"></div>
+<script>
+'use strict';
+/* ============================================================
+   CONFIG — UNA SOLA LÍNEA: la URL base del Worker de China King.
+   Cambia REPLACE-ME por el subdominio real del Worker cuando esté
+   desplegado, por ejemplo:
+   https://china-king-api.china-king.workers.dev
+   (Usa la MISMA URL que en la página del cliente.)
+   ============================================================ */
+var API_BASE = 'https://china-king-api.ct68209.workers.dev';
+
+/* ===== idioma ===== */
+var LANG = (localStorage.getItem('china-king-lang') === 'en') ? 'en' : 'es';
+var I = {
+es:{station:'Estación de cocina',live:'En vivo',updated:'actualizado',oldest:'el más viejo lleva',ordersNew:'Nuevos',ordersHist:'Historial',
+newOrder:'¡Pedido nuevo!',newOrders:'¡Pedidos nuevos!',calm:'La cocina está tranquila',
+calmBody:'Cuando un cliente pida en la página, el pedido aparecerá aquí arriba con sonido.',
+testOrder:'Pedido de prueba',testOk:'Pedido de prueba creado. Revisa el sonido y la etiqueta.',
+soundOn:'Sonido activado',soundOff:'Activar sonido',autoPrint:'Impresión automática',autoPrintHint:'Al llegar un pedido, se abre su etiqueta para imprimir.',
+logout:'Bloquear estación',changePin:'Cambiar PIN',pinTitle:'PIN de la estación',pinHint:'Escribe el PIN del personal para desbloquear esta tablet.',
+pinCreateTitle:'Crear el PIN de la estación',pinCreateHint:'Todavía no hay PIN. Crea uno de 4 a 8 números. El personal lo escribe una vez en la tablet y la estación queda desbloqueada por 30 días.',
+pinNew:'Nuevo PIN de 4 a 8 números',pinCurrent:'PIN actual',pinSave:'Guardar PIN',pinSaved:'PIN guardado. Las tablets desbloqueadas antes tendrán que escribir el PIN nuevo.',
+pinWrong:'PIN incorrecto. Intenta otra vez.',pinLocked:'Demasiados intentos. Espera 5 minutos.',pinNeed:'Escribe el PIN (4 a 8 números).',
+pinMismatch:'Los PIN no coinciden.',pinConfirm:'Repite el PIN nuevo',unlock:'Desbloquear',enter:'Entrar',
+customer:'Cliente',phone:'Teléfono',each:'cada uno',note:'Nota',notes:'Nota',
+subtotal:'Subtotal',tax:'Impuesto',total:'TOTAL',payPickup:'PAGAR AL RECOGER',paid:'PAGADO',
+thanks:'Gracias · Thank you · (501) 799-3484',pickup:'PEDIDO PARA RECOGER',test:'PRUEBA',testCook:'TEST — DO NOT COOK',
+page:'Página',manual:'Manual',notPrinted:'Sin imprimir',printed:'Impresión enviada',
+print:'Imprimir etiqueta',printAgain:'Imprimir otra vez',png:'Descargar etiqueta PNG',
+ready:'Marcar listo',cancel:'Cancelar pedido',del:'Borrar',sure:'¿Seguro? Toca otra vez',
+reopen:'Regresar a nuevos',readyBadge:'Listo',cancelBadge:'Cancelado',newBadge:'Nuevo',
+histEmpty:'No hay pedidos en el historial.',noAccess:'Sin acceso a los pedidos',
+noAccessBody:'Esta tablet no tiene permiso para ver la estación. Los pedidos pueden estar llegando, pero aquí no se muestran hasta entrar con el PIN del personal.',
+min:'min',sec:'s',errLoad:'No se pudieron cargar los pedidos. Revisando…',errAction:'No se pudo hacer eso. Intenta otra vez.',
+deleted:'Pedido borrado.',readyOk:'Pedido marcado listo.',cancelOk:'Pedido cancelado.',reopenOk:'Pedido de vuelta en nuevos.',
+printedOk:'Etiqueta enviada a imprimir.',sessionExp:'La sesión venció. Escribe el PIN otra vez.'},
+en:{station:'Kitchen station',live:'Live',updated:'updated',oldest:'the oldest has waited',ordersNew:'New',ordersHist:'History',
+newOrder:'New order!',newOrders:'New orders!',calm:'The kitchen is quiet',
+calmBody:'When a customer orders on the page, the order will appear here at the top with a sound.',
+testOrder:'Test order',testOk:'Test order created. Check the sound and label.',
+soundOn:'Sound on',soundOff:'Turn sound on',autoPrint:'Auto print',autoPrintHint:'When an order arrives, its label opens for printing.',
+logout:'Lock station',changePin:'Change PIN',pinTitle:'Station PIN',pinHint:'Enter the staff PIN to unlock this tablet.',
+pinCreateTitle:'Create the station PIN',pinCreateHint:'There is no PIN yet. Create one of 4 to 8 digits. Staff enter it once on the tablet and the station stays unlocked for 30 days.',
+pinNew:'New PIN, 4 to 8 digits',pinCurrent:'Current PIN',pinSave:'Save PIN',pinSaved:'PIN saved. Tablets unlocked before will need the new PIN.',
+pinWrong:'Wrong PIN. Try again.',pinLocked:'Too many tries. Wait 5 minutes.',pinNeed:'Enter the PIN (4 to 8 digits).',
+pinMismatch:'The PINs do not match.',pinConfirm:'Repeat the new PIN',unlock:'Unlock',enter:'Enter',
+customer:'Customer',phone:'Phone',each:'each',note:'Note',notes:'Note',
+subtotal:'Subtotal',tax:'Tax',total:'TOTAL',payPickup:'PAY AT PICKUP',paid:'PAID',
+thanks:'Gracias · Thank you · (501) 799-3484',pickup:'PICKUP ORDER',test:'TEST',testCook:'TEST — DO NOT COOK',
+page:'Page',manual:'Manual',notPrinted:'Not printed',printed:'Print sent',
+print:'Print label',printAgain:'Print again',png:'Download label PNG',
+ready:'Mark ready',cancel:'Cancel order',del:'Delete',sure:'Sure? Tap again',
+reopen:'Back to new',readyBadge:'Ready',cancelBadge:'Cancelled',newBadge:'New',
+histEmpty:'No orders in history.',noAccess:'No access to orders',
+noAccessBody:'This tablet does not have permission to see the station. Orders may be coming in, but they are not shown here until you enter the staff PIN.',
+min:'min',sec:'s',errLoad:'Could not load orders. Retrying…',errAction:'That did not work. Try again.',
+deleted:'Order deleted.',readyOk:'Order marked ready.',cancelOk:'Order cancelled.',reopenOk:'Order back in new.',
+printedOk:'Label sent to print.',sessionExp:'Session expired. Enter the PIN again.'}
+};
+function t(k){return I[LANG][k]}
+function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
+function money(c){return '$'+(c/100).toFixed(2)}
+/* ===== estado ===== */
+var token = localStorage.getItem('china-king-station-token') || '';
+var tokenExp = parseInt(localStorage.getItem('china-king-station-token-exp') || '0', 10);
+var unlocked = false, pinNeeded = false, pinConfigured = true;
+var orders = [], history = [], knownCodes = {}, flashCodes = {}, tab = 'new';
+var firstLoad = true;
+var soundOn = localStorage.getItem('china-king-sound') === '1';
+var autoPrint = localStorage.getItem('china-king-auto-print') === '1';
+var bannerTimer = null, pollTimer = null, clockTimer = null, lastFetch = null;
+var audioCtx = null;
+/* ===== API ===== */
+function api(path, opts){
+ opts = opts || {};
+ opts.headers = opts.headers || {};
+ if(token) opts.headers['Authorization'] = 'Bearer ' + token;
+ if(opts.body && typeof opts.body !== 'string'){ opts.body = JSON.stringify(opts.body); opts.headers['Content-Type'] = 'application/json'; }
+ return fetch(API_BASE + path, opts);
+}
+function apiJSON(path, opts){
+ return api(path, opts).then(function(res){
+  return res.text().then(function(txt){
+   var body = null; try{ body = JSON.parse(txt); }catch(e){}
+   // A 401 from the PIN endpoint is just a wrong PIN on the lock screen,
+   // not an expired session — do not log out (and toast) for it.
+   if(res.status === 401 && path.indexOf('/api/auth/pin') !== 0){ doLogout(true); throw new Error('unauthorized'); }
+   if(!res.ok) throw new Error('http ' + res.status + (body && (body.reason || body.error) ? ': ' + (body.reason || body.error) : ''));
+   return body;
+  });
+ });
+}
+function normOrders(body){
+ if(Array.isArray(body)) return body;
+ if(body && Array.isArray(body.orders)) return body.orders;
+ if(body && Array.isArray(body.data)) return body.data;
+ if(body && body.active) return body.active.concat(body.history || []);
+ return [];
+}
+/* ===== sonido ===== */
+function chime(){
+ try{
+  audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+  if(audioCtx.state === 'suspended') audioCtx.resume();
+  [880, 1174.66, 1567.98].forEach(function(f, i){
+   var o = audioCtx.createOscillator(), g = audioCtx.createGain();
+   o.type = 'sine'; o.frequency.value = f;
+   g.gain.setValueAtTime(0.0001, audioCtx.currentTime + i * 0.16);
+   g.gain.exponentialRampToValueAtTime(0.32, audioCtx.currentTime + i * 0.16 + 0.02);
+   g.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + i * 0.16 + 0.38);
+   o.connect(g); g.connect(audioCtx.destination);
+   o.start(audioCtx.currentTime + i * 0.16); o.stop(audioCtx.currentTime + i * 0.16 + 0.4);
+  });
+  if(navigator.vibrate) navigator.vibrate([180, 80, 180]);
+ }catch(e){}
+}
+function toggleSound(){ soundOn = !soundOn; localStorage.setItem('china-king-sound', soundOn ? '1' : '0'); if(soundOn) chime(); renderToolbar(); }
+function toggleAutoPrint(){ autoPrint = !autoPrint; localStorage.setItem('china-king-auto-print', autoPrint ? '1' : '0'); renderToolbar(); }
+function setLang(l){ LANG = l; localStorage.setItem('china-king-lang', l); document.documentElement.lang = l;
+ document.getElementById('langEs').className = l === 'es' ? 'on' : '';
+ document.getElementById('langEn').className = l === 'en' ? 'on' : '';
+ renderAll(); }
+
+/* ===== PIN ===== */
+function doLogout(expired){
+ token = ''; tokenExp = 0; unlocked = false;
+ localStorage.removeItem('china-king-station-token');
+ localStorage.removeItem('china-king-station-token-exp');
+ stopPolling(); renderAll();
+ if(expired) toast(t('sessionExp'));
+}
+function saveToken(tok, expISO){
+ token = tok; tokenExp = expISO ? Date.parse(expISO) : (Date.now() + 30*24*3600*1000);
+ localStorage.setItem('china-king-station-token', tok);
+ localStorage.setItem('china-king-station-token-exp', String(tokenExp));
+ unlocked = true; pinNeeded = false;
+ startPolling(); fetchOrders(); renderAll();
+}
+function unlockPin(pin, errEl, btn){
+ if(!/^\d{4,8}$/.test(pin)){ errEl.textContent = t('pinNeed'); return; }
+ btn.disabled = true;
+ apiJSON('/api/auth/pin', {method:'POST', body:{pin:pin}}).then(function(body){
+  var d = body.data || body;
+  if(d && d.token){ saveToken(d.token, d.expiresAt); return; }
+  if(d && d.reason === 'locked'){ errEl.textContent = t('pinLocked'); return; }
+  if(d && d.reason === 'not_configured'){ pinConfigured = false; renderAll(); return; }
+  errEl.textContent = t('pinWrong');
+ }).catch(function(e){
+  // The Worker answers 401 not_configured when no PIN exists yet: show
+  // the create-PIN form instead of "wrong PIN".
+  if(e.message && e.message.indexOf('not_configured') > -1){ pinConfigured = false; renderAll(); return; }
+  errEl.textContent = (e.message && e.message.indexOf('locked') > -1) ? t('pinLocked') : t('pinWrong');
+ }).finally(function(){ btn.disabled = false; });
+}
+function createPin(pin, pin2, errEl, btn){
+ if(!/^\d{4,8}$/.test(pin)){ errEl.textContent = t('pinNeed'); return; }
+ if(pin !== pin2){ errEl.textContent = t('pinMismatch'); return; }
+ btn.disabled = true;
+ apiJSON('/api/auth/pin', {method:'POST', body:{pin:pin}}).then(function(body){
+  var d = body.data || body;
+  if(d && d.token){ saveToken(d.token, d.expiresAt); return; }
+  errEl.textContent = t('pinWrong');
+ }).catch(function(){ errEl.textContent = t('pinWrong'); })
+ .finally(function(){ btn.disabled = false; });
+}
+function changePin(cur, nw, nw2, msgEl, btn){
+ if(!/^\d{4,8}$/.test(nw)){ msgEl.className = 'msg err'; msgEl.textContent = t('pinNeed'); return; }
+ if(nw !== nw2){ msgEl.className = 'msg err'; msgEl.textContent = t('pinMismatch'); return; }
+ btn.disabled = true;
+ // Change-PIN lives on its own endpoint (Bearer session required). It
+ // revokes ALL sessions, so there is no new token to save: on success the
+ // station locks and the owner signs in again with the new PIN.
+ apiJSON('/api/auth/change-pin', {method:'POST', body:{old_pin:cur, new_pin:nw}}).then(function(){
+  doLogout(false); toast(t('pinSaved'));
+ }).catch(function(){ msgEl.className = 'msg err'; msgEl.textContent = t('pinWrong'); })
+ .finally(function(){ btn.disabled = false; });
+}
+function pinDigits(id){ var el = document.getElementById(id); return (el.value || '').replace(/\D/g, '').slice(0, 8); }
+function keypad(id, target){
+ var h = '<div class="keypad">';
+ [1,2,3,4,5,6,7,8,9].forEach(function(n){ h += '<button type="button" onclick="padKey(\''+target+'\',\''+n+'\')">'+n+'</button>'; });
+ h += '<button type="button" onclick="padKey(\''+target+'\',\'C\')">C</button>';
+ h += '<button type="button" onclick="padKey(\''+target+'\',\'0\')">0</button>';
+ h += '<button type="button" onclick="padKey(\''+target+'\',\'B\')">⌫</button></div>';
+ return h;
+}
+function padKey(target, k){
+ var el = document.getElementById(target); if(!el) return;
+ var v = el.value.replace(/\D/g, '');
+ if(k === 'C') v = '';
+ else if(k === 'B') v = v.slice(0, -1);
+ else if(v.length < 8) v += k;
+ el.value = v;
+}
+/* ===== pedidos ===== */
+function fetchOrders(){
+ if(!unlocked) return;
+ apiJSON('/api/orders?status=new').then(function(body){
+  var list = normOrders(body).filter(function(o){ return o.status === 'new'; });
+  var fresh = [];
+  list.forEach(function(o){
+   if(!knownCodes[o.code]){
+    knownCodes[o.code] = true; flashCodes[o.code] = Date.now() + 4500;
+    if(!firstLoad) fresh.push(o);
+   }
+  });
+  firstLoad = false;
+  orders = list; lastFetch = new Date();
+  renderAll();
+  if(fresh.length){
+   showBanner(fresh.length);
+   if(soundOn) chime();
+   if(autoPrint) fresh.slice().reverse().forEach(function(o){ printOrder(o, true); });
+  }
+ }).catch(function(){ var el = document.getElementById('liveLine'); if(el) el.textContent = '⚠️ ' + t('errLoad'); });
+ apiJSON('/api/orders?status=ready').then(function(b){ var r = normOrders(b); return apiJSON('/api/orders?status=cancelled').then(function(c){ history = r.concat(normOrders(c)); renderAll(); }); }).catch(function(){});
+}
+function showBanner(n){
+ var b = document.getElementById('banner'); if(!b) return;
+ b.textContent = n === 1 ? '🔔 ' + t('newOrder') : '🔔 ' + n + ' ' + t('newOrders');
+ b.className = 'banner show';
+ if(bannerTimer) clearTimeout(bannerTimer);
+ bannerTimer = setTimeout(function(){ b.className = 'banner'; }, 9000);
+}
+function startPolling(){ stopPolling(); pollTimer = setInterval(fetchOrders, 5000); clockTimer = setInterval(updateClocks, 20000); }
+function stopPolling(){ if(pollTimer) clearInterval(pollTimer); if(clockTimer) clearInterval(clockTimer); pollTimer = clockTimer = null; }
+function waitMin(o){ return Math.max(0, Math.floor((Date.now() - Date.parse(o.createdAt)) / 60000)); }
+function waitText(o){
+ var m = waitMin(o);
+ if(m < 1) return '< 1 ' + t('min');
+ return m + ' ' + t('min');
+}
+function fmtDateTime(iso){
+ try{ return new Date(iso).toLocaleString(LANG === 'es' ? 'es-MX' : 'en-US', {day:'numeric', month:'short', year:'numeric', hour:'numeric', minute:'2-digit'}); }catch(e){ return iso; }
+}
+function fmtTime(iso){
+ try{ return new Date(iso).toLocaleTimeString(LANG === 'es' ? 'es-MX' : 'en-US', {hour:'numeric', minute:'2-digit'}); }catch(e){ return ''; }
+}
+function srcLabel(o){
+ if(o.source === 'test') return t('test');
+ if(o.source === 'manual') return t('manual');
+ return t('page');
+}
+function itemLines(o){
+ return (o.items || []).map(function(it){
+  var name = LANG === 'es' ? it.nameEs : it.nameEn;
+  var other = LANG === 'es' ? it.nameEn : it.nameEs;
+  var variant = [];
+  if(it.size) variant.push(it.size === 'dinner' ? 'Dinner' : 'Lunch');
+  if(it.side) variant.push(it.side === 'lo-mein' ? 'Lo Mein' : 'Fried Rice');
+  var num = it.number ? it.number + '. ' : '';
+  var h = '<div class="il"><div class="in"><b>' + it.quantity + ' × ' + esc(num + name) + '</b>'
+   + '<div class="sub">' + esc(other) + (variant.length ? ' · ' + variant.join(' · ') : '') + ' · ' + money(it.unitPriceCents) + ' ' + t('each') + '</div>';
+  (it.condiments || []).forEach(function(c){
+   var ch = LANG === 'es' ? c.changeEs : c.changeEn;
+   var ch2 = LANG === 'es' ? c.changeEn : c.changeEs;
+   h += '<div class="chg">• ' + esc(ch) + ' / ' + esc(ch2) + '</div>';
+  });
+  if(it.note) h += '<div class="nt">' + t('note') + ': ' + esc(it.note) + '</div>';
+  h += '</div><span class="tot">' + money(it.unitPriceCents * it.quantity) + '</span></div>';
+  return h;
+ }).join('');
+}
+
+/* ===== etiqueta 4x6 (misma disposición en pantalla, impresión y PNG) ===== */
+function ticketHTML(o){
+ var h = '<div class="ticket"><div class="th1">CHINA KING</div><div class="th2">' + t('pickup') + '</div>';
+ if(o.source === 'test') h += '<div class="tbox">' + t('test') + '</div>';
+ h += '<hr><div class="tcode">' + esc(o.code) + '</div>'
+  + '<div class="tmeta">' + esc(fmtDateTime(o.createdAt)) + ' · ' + esc(srcLabel(o)) + '</div><hr>'
+  + '<div><b>' + t('customer') + ': ' + esc(o.customerName) + '</b><br>' + t('phone') + ': ' + esc(o.customerPhone) + '</div><hr>';
+ (o.items || []).forEach(function(it){
+  var name = LANG === 'es' ? it.nameEs : it.nameEn;
+  var other = LANG === 'es' ? it.nameEn : it.nameEs;
+  var variant = [];
+  if(it.size) variant.push(it.size === 'dinner' ? 'Dinner' : 'Lunch');
+  if(it.side) variant.push(it.side === 'lo-mein' ? 'Lo Mein' : 'Fried Rice');
+  var num = it.number ? it.number + '. ' : '';
+  h += '<div class="trow"><span>' + it.quantity + ' × ' + esc(num + name) + '</span><span><b>' + money(it.unitPriceCents * it.quantity) + '</b></span></div>'
+   + '<div class="tind">' + esc(other) + (variant.length ? ' · ' + variant.join(' · ') : '') + ' · ' + money(it.unitPriceCents) + ' ' + t('each') + '</div>';
+  (it.condiments || []).forEach(function(c){
+   h += '<div class="tchg">• ' + esc(LANG === 'es' ? c.changeEs : c.changeEn) + ' / ' + esc(LANG === 'es' ? c.changeEn : c.changeEs) + '</div>';
+  });
+  if(it.note) h += '<div class="tind">' + t('note') + ': ' + esc(it.note) + '</div>';
+ });
+ if(o.notes) h += '<div class="tbox" style="text-align:left">' + t('notes') + ': ' + esc(o.notes) + '</div>';
+ h += '<hr><div class="trow"><span>' + t('subtotal') + '</span><span>' + money(o.subtotalCents) + '</span></div>';
+ if(o.taxCents > 0) h += '<div class="trow"><span>' + t('tax') + '</span><span>' + money(o.taxCents) + '</span></div>';
+ h += '<div class="ttot"><span>' + t('total') + '</span><span>' + money(o.totalCents) + '</span></div>'
+  + '<div class="tpay">' + (o.paymentStatus === 'paid' ? t('paid') : t('payPickup')) + (o.paymentMethod ? ' · ' + esc(o.paymentMethod) : '') + '</div>'
+  + '<div class="tfin">' + t('thanks') + '</div></div>';
+ return h;
+}
+/* ===== render ===== */
+function renderAll(){
+ document.getElementById('langEs').className = LANG === 'es' ? 'on' : '';
+ document.getElementById('langEn').className = LANG === 'en' ? 'on' : '';
+ var app = document.getElementById('app');
+ if(!unlocked){ renderPin(app); updateLiveLine(); return; }
+ var oldest = orders.length ? orders[orders.length - 1] : null;
+ var h = '<div class="banner" id="banner"></div>'
+  + '<div class="tabs"><button class="' + (tab === 'new' ? 'on' : '') + '" onclick="setTab(\'new\')">' + t('ordersNew') + '<span class="bdg">' + orders.length + '</span></button>'
+  + '<button class="' + (tab === 'hist' ? 'on' : '') + '" onclick="setTab(\'hist\')">' + t('ordersHist') + '<span class="bdg">' + history.length + '</span></button></div>'
+  + '<div class="toolbar" id="toolbar"></div>'
+  + '<div id="list"></div>'
+  + '<div class="section"><h3>🔑 ' + t('changePin') + '</h3><p>' + t('pinCreateHint').split('.')[0] + '.</p>'
+  + '<input id="pinCur" type="password" inputmode="numeric" autocomplete="off" maxlength="8" placeholder="' + t('pinCurrent') + '">'
+  + '<input id="pinNew" type="password" inputmode="numeric" autocomplete="off" maxlength="8" placeholder="' + t('pinNew') + '">'
+  + '<input id="pinNew2" type="password" inputmode="numeric" autocomplete="off" maxlength="8" placeholder="' + t('pinConfirm') + '">'
+  + '<button class="btn" id="pinSaveBtn" onclick="changePin(pinDigits(\'pinCur\'),pinDigits(\'pinNew\'),pinDigits(\'pinNew2\'),document.getElementById(\'pinMsg\'),this)">' + t('pinSave') + '</button>'
+  + '<div class="msg" id="pinMsg"></div></div>';
+ app.innerHTML = h;
+ renderToolbar();
+ renderList();
+ updateLiveLine();
+}
+function renderPin(app){
+ var h = '<div class="pinwrap">';
+ if(!pinConfigured){
+  h += '<h2>' + t('pinCreateTitle') + '</h2><p>' + t('pinCreateHint') + '</p>'
+   + '<input id="pinA" type="password" inputmode="numeric" autocomplete="off" maxlength="8" placeholder="••••">'
+   + '<input id="pinB" type="password" inputmode="numeric" autocomplete="off" maxlength="8" placeholder="' + t('pinConfirm') + '" style="margin-top:8px">'
+   + keypad('pinA', 'pinA')
+   + '<div class="err" id="pinErr"></div>'
+   + '<button class="btn" onclick="createPin(pinDigits(\'pinA\'),pinDigits(\'pinB\'),document.getElementById(\'pinErr\'),this)">' + t('pinSave') + '</button>';
+ } else {
+  h += '<h2>🔒 ' + t('pinTitle') + '</h2><p>' + t('pinHint') + '</p>'
+   + '<input id="pinA" type="password" inputmode="numeric" autocomplete="off" maxlength="8" placeholder="••••">'
+   + keypad('pinA', 'pinA')
+   + '<div class="err" id="pinErr"></div>'
+   + '<button class="btn" onclick="unlockPin(pinDigits(\'pinA\'),document.getElementById(\'pinErr\'),this)">' + t('unlock') + '</button>';
+ }
+ h += '</div>';
+ if(!pinConfigured) h = '<div class="pinwrap"><h2>' + t('noAccess') + '</h2><p>' + t('noAccessBody') + '</p></div>' + h;
+ app.innerHTML = h;
+}
+function renderToolbar(){
+ var tb = document.getElementById('toolbar'); if(!tb) return;
+ tb.innerHTML = '<button class="tbtn ' + (soundOn ? 'on' : '') + '" onclick="toggleSound()">' + (soundOn ? '🔔 ' : '🔕 ') + (soundOn ? t('soundOn') : t('soundOff')) + '</button>'
+  + '<button class="tbtn ' + (autoPrint ? 'on' : '') + '" onclick="toggleAutoPrint()">🖨️ ' + t('autoPrint') + '</button>'
+  + '<button class="tbtn" onclick="createTestOrder(this)">🧪 ' + t('testOrder') + '</button>'
+  + '<button class="tbtn warn" onclick="doLogout(false)">🔒 ' + t('logout') + '</button>'
+  + '<div style="flex-basis:100%;font-size:12.5px;color:var(--mut)">' + t('autoPrintHint') + '</div>';
+}
+function renderList(){
+ var el = document.getElementById('list'); if(!el) return;
+ if(tab === 'new'){
+  if(!orders.length){
+   el.innerHTML = '<div class="empty">🍜<br><b>' + t('calm') + '</b><br>' + t('calmBody') + '<br><br><button class="tbtn" style="max-width:260px;margin:0 auto" onclick="createTestOrder(this)">🧪 ' + t('testOrder') + '</button></div>';
+   return;
+  }
+  el.innerHTML = orders.map(function(o){ return orderCard(o); }).join('');
+ } else {
+  if(!history.length){ el.innerHTML = '<div class="empty">' + t('histEmpty') + '</div>'; return; }
+  el.innerHTML = history.map(function(o){
+   var st = o.status === 'ready' ? '<span class="badge ready">' + t('readyBadge') + '</span>' : '<span class="badge cancel">' + t('cancelBadge') + '</span>';
+   return '<div class="hrow"><div class="h1"><b>' + esc(o.code) + '</b>' + st + (o.source === 'test' ? '<span class="badge test">' + t('test') + '</span>' : '')
+    + '<span style="margin-left:auto;font-weight:800">' + money(o.totalCents) + '</span></div>'
+    + '<div class="h2">' + esc(o.customerName) + ' · <a href="tel:' + esc(o.customerPhone.replace(/[^0-9+]/g, '')) + '">' + esc(o.customerPhone) + '</a><br>'
+    + esc(fmtDateTime(o.updatedAt || o.createdAt)) + ' · ' + (o.items || []).map(function(it){ return it.quantity + '× ' + esc(LANG === 'es' ? it.nameEs : it.nameEn); }).join(', ') + '</div>'
+    + '<div class="hact"><button onclick="printOrderByCode(\'' + esc(o.code) + '\',false)">🖨️ ' + t('printAgain') + '</button>'
+    + '<button onclick="downloadPNGByCode(\'' + esc(o.code) + '\')">⬇️ PNG</button>'
+    + '<button onclick="reopenOrder(\'' + esc(o.code) + '\',this)">↩ ' + t('reopen') + '</button>'
+    + '<button onclick="deleteOrder(\'' + esc(o.code) + '\',this)">🗑 ' + t('del') + '</button></div></div>';
+  }).join('');
+ }
+ updateClocks();
+}
+function orderCard(o){
+ var m = waitMin(o), cls = m >= 20 ? 'red' : (m >= 10 ? 'gold' : '');
+ var fl = flashCodes[o.code] && Date.now() < flashCodes[o.code] ? ' flash' : '';
+ return '<div class="card' + fl + '" data-code="' + esc(o.code) + '">'
+  + '<div class="chead"><div><span class="code">' + esc(o.code) + '</span><span class="badge">' + t('newBadge') + '</span>'
+  + (o.source === 'test' ? '<span class="badge test">' + t('test') + '</span>' : '') + '</div>'
+  + '<div class="wait"><span class="wt ' + cls + '" data-wait="' + esc(o.code) + '">' + waitText(o) + '</span><div class="wc">' + esc(fmtTime(o.createdAt)) + '</div></div></div>'
+  + '<div class="cust"><b>' + esc(o.customerName) + '</b> · <a href="tel:' + esc(o.customerPhone.replace(/[^0-9+]/g, '')) + '">' + esc(o.customerPhone) + '</a></div>'
+  + '<div class="items">' + itemLines(o) + '</div>'
+  + '<div class="total"><span>' + t('total') + '</span><span>' + money(o.totalCents) + '</span></div>'
+  + '<span class="paybadge">' + (o.paymentStatus === 'paid' ? t('paid') : t('payPickup')) + (o.paymentMethod ? ' · ' + esc(o.paymentMethod) : '') + '</span>'
+  + '<div class="printst" data-print="' + esc(o.code) + '">' + (o.printCount > 0 ? '✅ ' + t('printed') + ' · ' + esc(fmtTime(o.printedAt)) + ' (' + o.printCount + ')' : '○ ' + t('notPrinted')) + '</div>'
+  + ticketHTML(o)
+  + '<div class="actions">'
+  + '<button class="btn-print" onclick="printOrderByCode(\'' + esc(o.code) + '\',false)">🖨️ ' + (o.printCount > 0 ? t('printAgain') : t('print')) + '</button>'
+  + '<button class="btn-png" onclick="downloadPNGByCode(\'' + esc(o.code) + '\')">⬇️ PNG</button>'
+  + '<button class="btn-ready" onclick="setStatus(\'' + esc(o.code) + '\',\'ready\',this)">✅ ' + t('ready') + '</button>'
+  + '<button class="btn-cancel" onclick="twoTap(this,function(){setStatus(\'' + esc(o.code) + '\',\'cancelled\',this)})">✕ ' + t('cancel') + '</button>'
+  + '<button class="btn-del btn-wide" onclick="twoTap(this,function(){deleteOrder(\'' + esc(o.code) + '\',this)})">🗑 ' + t('del') + '</button>'
+  + '</div></div>';
+}
+function setTab(x){ tab = x; renderAll(); }
+function updateClocks(){
+ document.querySelectorAll('[data-wait]').forEach(function(el){
+  var o = orders.concat(history).find(function(x){ return x.code === el.dataset.wait; });
+  if(!o) return;
+  var m = waitMin(o);
+  el.textContent = waitText(o);
+  el.className = 'wt ' + (m >= 20 ? 'red' : (m >= 10 ? 'gold' : ''));
+ });
+ updateLiveLine();
+}
+function updateLiveLine(){
+ var el = document.getElementById('liveLine'); if(!el) return;
+ var txt = '🟢 ' + t('live');
+ if(lastFetch) txt += ' · ' + t('updated') + ' ' + fmtTime(lastFetch.toISOString());
+ if(unlocked && orders.length){
+  var oldest = orders[orders.length - 1];
+  txt += ' · ' + t('oldest') + ' ' + waitText(oldest) + ' · ' + oldest.code;
+ }
+ el.textContent = txt;
+}
+function toast(msg){ var el = document.getElementById('liveLine'); if(el) el.textContent = msg; }
+function twoTap(btn, fn){
+ if(btn.dataset.armed){ delete btn.dataset.armed; btn.textContent = btn.dataset.orig || btn.textContent; fn(); return; }
+ btn.dataset.orig = btn.textContent; btn.dataset.armed = '1'; btn.textContent = t('sure');
+ setTimeout(function(){ if(btn.dataset.armed){ delete btn.dataset.armed; btn.textContent = btn.dataset.orig; } }, 4000);
+}
+
+/* ===== acciones ===== */
+function findOrder(code){ return orders.concat(history).find(function(o){ return o.code === code; }); }
+function printOrderByCode(code, auto){ var o = findOrder(code); if(o) printOrder(o, auto); }
+function printOrder(o, auto){
+ var pa = document.getElementById('printArea');
+ pa.innerHTML = ticketHTML(o);
+ setTimeout(function(){
+  window.print();
+  apiJSON('/api/orders/' + encodeURIComponent(o.code) + '/printed', {method:'POST'}).then(function(body){
+   var d = body.data || body;
+   if(d && d.printCount !== undefined){ o.printCount = d.printCount; o.printedAt = d.printedAt || new Date().toISOString(); }
+   else { o.printCount = (o.printCount || 0) + 1; o.printedAt = new Date().toISOString(); }
+   var el = document.querySelector('[data-print="' + o.code + '"]');
+   if(el) el.textContent = '✅ ' + t('printed') + ' · ' + fmtTime(o.printedAt) + ' (' + o.printCount + ')';
+   if(!auto) toast(t('printedOk'));
+  }).catch(function(){});
+ }, 450);
+}
+function setStatus(code, status, btn){
+ if(btn) btn.disabled = true;
+ apiJSON('/api/orders/' + encodeURIComponent(code) + '/' + status, {method:'POST'}).then(function(){
+  toast(status === 'ready' ? t('readyOk') : t('cancelOk'));
+  fetchOrders();
+ }).catch(function(){ toast(t('errAction')); if(btn) btn.disabled = false; });
+}
+function reopenOrder(code, btn){
+ if(btn) btn.disabled = true;
+ apiJSON('/api/orders/' + encodeURIComponent(code) + '/reopen', {method:'POST'}).then(function(){
+  toast(t('reopenOk')); tab = 'new'; fetchOrders();
+ }).catch(function(){ toast(t('errAction')); if(btn) btn.disabled = false; });
+}
+function deleteOrder(code, btn){
+ if(btn) btn.disabled = true;
+ apiJSON('/api/orders/' + encodeURIComponent(code), {method:'DELETE'}).then(function(){
+  delete knownCodes[code]; toast(t('deleted')); fetchOrders();
+ }).catch(function(){ toast(t('errAction')); if(btn) btn.disabled = false; });
+}
+function createTestOrder(btn){
+ if(btn) btn.disabled = true;
+ /* Pedido de prueba fijo (igual que el del sistema anterior): total $15.69 */
+ var payload = {
+  customerName: LANG === 'es' ? 'PRUEBA — NO COCINAR' : 'TEST — DO NOT COOK',
+  customerPhone: '(501) 555-0100', language: LANG, source: 'test', paymentStatus: 'due',
+  notes: LANG === 'es' ? 'Pedido de prueba para sonido e impresora.' : 'Test order for sound and printer.',
+  taxCents: 0, totalCents: 1569,
+  items: [
+   {menuItemId:'special-4', number:4, nameEs:'Pollo picante a la naranja', nameEn:'Spicy Orange Chicken', quantity:1,
+    size:'dinner', side:'lo-mein', unitPriceCents:1070,
+    condiments:[
+     {id:'cebolla', nameEs:'Cebolla', nameEn:'Onion', level:0, changeEs:'Sin cebolla', changeEn:'No onion'},
+     {id:'picante', nameEs:'Picante', nameEn:'Hot sauce', level:2, changeEs:'Extra picante', changeEn:'Extra hot sauce'}]},
+   {menuItemId:'egg-rolls-togo', nameEs:'Rollitos de huevo (2)', nameEn:'Egg Rolls (2)', quantity:1,
+    size:null, side:null, unitPriceCents:399, condiments:[]},
+   {menuItemId:'pepsi', nameEs:'Pepsi', nameEn:'Pepsi', quantity:1,
+    size:null, side:null, unitPriceCents:100, condiments:[]}
+  ]};
+ apiJSON('/api/orders', {method:'POST', body:payload}).then(function(){
+  toast(t('testOk')); fetchOrders();
+ }).catch(function(){ toast(t('errAction')); })
+ .finally(function(){ if(btn) btn.disabled = false; });
+}
+/* ===== etiqueta PNG 1200×1800 (4×6 in a 300 dpi) ===== */
+function drawLabel(o){
+ var W = 1200, H = 1800, cv = document.createElement('canvas');
+ cv.width = W; cv.height = H;
+ var c = cv.getContext('2d');
+ c.fillStyle = '#fffdf7'; c.fillRect(0, 0, W, H);
+ c.fillStyle = '#16110d'; c.textAlign = 'center';
+ var estLines = (o.items || []).reduce(function(s, it){ return s + 2 + (it.condiments || []).length + (it.note ? 1 : 0); }, 0);
+ var sc = estLines <= 9 ? 1 : (estLines <= 15 ? 0.82 : 0.68);
+ var x = 70, y = 90, w = W - 140;
+ function dash(yy){ c.setLineDash([14, 10]); c.lineWidth = 3; c.beginPath(); c.moveTo(x, yy); c.lineTo(x + w, yy); c.stroke(); c.setLineDash([]); }
+ function line(txt, size, bold, yy){ c.font = (bold ? '900 ' : '400 ') + Math.round(size * sc) + 'px Arial, Helvetica, sans-serif'; c.fillText(txt, W / 2, yy); return yy + size * sc * 1.25; }
+ y = line('CHINA KING', 64, true, y);
+ y = line(t('pickup'), 30, true, y + 8);
+ if(o.source === 'test'){
+  c.strokeStyle = '#16110d'; c.lineWidth = 4; c.strokeRect(x + 330, y, w - 660, 58 * sc);
+  y = line(t('test'), 34, true, y + 42 * sc) + 18;
+ }
+ dash(y); y += 30;
+ y = line(o.code, 84, true, y);
+ y = line(fmtDateTime(o.createdAt) + ' · ' + srcLabel(o), 26, false, y + 6);
+ dash(y); y += 26;
+ c.textAlign = 'left';
+ c.font = '700 ' + Math.round(34 * sc) + 'px Arial, Helvetica, sans-serif';
+ c.fillText(t('customer') + ': ' + o.customerName, x, y); y += 44 * sc;
+ c.font = Math.round(30 * sc) + 'px Arial, Helvetica, sans-serif';
+ c.fillText(t('phone') + ': ' + o.customerPhone, x, y); y += 20 * sc;
+ dash(y); y += 34;
+ (o.items || []).forEach(function(it){
+  var name = LANG === 'es' ? it.nameEs : it.nameEn;
+  var other = LANG === 'es' ? it.nameEn : it.nameEs;
+  var variant = [];
+  if(it.size) variant.push(it.size === 'dinner' ? 'Dinner' : 'Lunch');
+  if(it.side) variant.push(it.side === 'lo-mein' ? 'Lo Mein' : 'Fried Rice');
+  var num = it.number ? it.number + '. ' : '';
+  c.font = '700 ' + Math.round(30 * sc) + 'px Arial, Helvetica, sans-serif'; c.textAlign = 'left';
+  c.fillText(it.quantity + ' × ' + num + name, x, y);
+  c.textAlign = 'right'; c.fillText(money(it.unitPriceCents * it.quantity), x + w, y); c.textAlign = 'left';
+  y += 38 * sc;
+  c.font = Math.round(25 * sc) + 'px Arial, Helvetica, sans-serif'; c.fillStyle = '#5a4a38';
+  c.fillText(other + (variant.length ? ' · ' + variant.join(' · ') : '') + ' · ' + money(it.unitPriceCents) + ' ' + t('each'), x + 24, y);
+  c.fillStyle = '#16110d'; y += 36 * sc;
+  (it.condiments || []).forEach(function(cd){
+   c.font = '700 ' + Math.round(25 * sc) + 'px Arial, Helvetica, sans-serif';
+   c.fillText('• ' + (LANG === 'es' ? cd.changeEs : cd.changeEn) + ' / ' + (LANG === 'es' ? cd.changeEn : cd.changeEs), x + 24, y);
+   y += 34 * sc;
+  });
+  if(it.note){ c.font = 'italic ' + Math.round(25 * sc) + 'px Arial, Helvetica, sans-serif'; c.fillStyle = '#5a4a38'; c.fillText(t('note') + ': ' + it.note, x + 24, y); c.fillStyle = '#16110d'; y += 34 * sc; }
+  y += 8;
+ });
+ if(o.notes){
+  c.strokeStyle = '#16110d'; c.lineWidth = 3; c.strokeRect(x, y, w, 56 * sc);
+  c.font = '700 ' + Math.round(26 * sc) + 'px Arial, Helvetica, sans-serif';
+  c.fillText(t('notes') + ': ' + o.notes, x + 16, y + 38 * sc); y += 76 * sc;
+ }
+ var fy = Math.max(y + 30, 1460);
+ c.textAlign = 'center'; dash(fy); fy += 44;
+ c.font = Math.round(30 * sc) + 'px Arial, Helvetica, sans-serif';
+ c.fillText(t('subtotal') + '  ' + money(o.subtotalCents), W / 2, fy); fy += 40 * sc;
+ if(o.taxCents > 0){ c.fillText(t('tax') + '  ' + money(o.taxCents), W / 2, fy); fy += 40 * sc; }
+ c.font = '900 ' + Math.round(46 * sc) + 'px Arial, Helvetica, sans-serif';
+ c.fillText(t('total') + '  ' + money(o.totalCents), W / 2, fy); fy += 66 * sc;
+ c.strokeStyle = '#16110d'; c.lineWidth = 4; c.strokeRect(x + 180, fy, w - 360, 64 * sc);
+ c.font = '900 ' + Math.round(32 * sc) + 'px Arial, Helvetica, sans-serif';
+ c.fillText((o.paymentStatus === 'paid' ? t('paid') : t('payPickup')) + (o.paymentMethod ? ' · ' + o.paymentMethod : ''), W / 2, fy + 44 * sc);
+ fy += 96 * sc;
+ c.font = Math.round(26 * sc) + 'px Arial, Helvetica, sans-serif';
+ c.fillText(t('thanks'), W / 2, fy);
+ return cv;
+}
+function downloadPNGByCode(code){
+ var o = findOrder(code); if(!o) return;
+ var cv = drawLabel(o);
+ var a = document.createElement('a');
+ a.download = 'china-king-' + code + '.png';
+ a.href = cv.toDataURL('image/png');
+ document.body.appendChild(a); a.click(); a.remove();
+}
+/* ===== init ===== */
+if(token && tokenExp && tokenExp > Date.now()){
+ unlocked = true;
+ startPolling(); fetchOrders();
+} else if(token){
+ doLogout(true);
+}
+setLang(LANG);
+</script>
+</body>
+</html>
