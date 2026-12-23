@@ -395,18 +395,19 @@ function ticketHTML(o){
   + '<div class="tmeta">' + esc(fmtDateTime(o.createdAt)) + ' · ' + esc(srcLabel(o)) + '</div><hr>'
   + '<div><b>' + t('customer') + ': ' + esc(o.customerName) + '</b><br>' + t('phone') + ': ' + esc(o.customerPhone) + '</div><hr>';
  (o.items || []).forEach(function(it){
-  var name = LANG === 'es' ? it.nameEs : it.nameEn;
-  var other = LANG === 'es' ? it.nameEn : it.nameEs;
+  // El recibo va solo en español, sin importar el idioma de la estación.
+  var name = it.nameEs || it.nameEn;
   var variant = [];
-  if(it.size) variant.push(it.size === 'dinner' ? 'Dinner' : 'Lunch');
-  if(it.side) variant.push(it.side === 'lo-mein' ? 'Lo Mein' : 'Fried Rice');
+  if(it.size) variant.push(it.size === 'dinner' ? 'Cena' : 'Almuerzo');
+  if(it.side) variant.push(it.side === 'lo-mein' ? 'Lo mein' : 'Arroz frito');
   var num = it.number ? it.number + '. ' : '';
+  var det = (variant.length ? variant.join(' · ') + ' · ' : '') + money(it.unitPriceCents) + ' cada uno';
   h += '<div class="trow"><span>' + it.quantity + ' × ' + esc(num + name) + '</span><span><b>' + money(it.unitPriceCents * it.quantity) + '</b></span></div>'
-   + '<div class="tind">' + esc(other) + (variant.length ? ' · ' + variant.join(' · ') : '') + ' · ' + money(it.unitPriceCents) + ' ' + t('each') + '</div>';
+   + '<div class="tind">' + esc(det) + '</div>';
   (it.condiments || []).forEach(function(c){
-   h += '<div class="tchg">• ' + esc(LANG === 'es' ? c.changeEs : c.changeEn) + ' / ' + esc(LANG === 'es' ? c.changeEn : c.changeEs) + '</div>';
+   h += '<div class="tchg">• ' + esc(c.changeEs || c.changeEn) + '</div>';
   });
-  if(it.note) h += '<div class="tind">' + t('note') + ': ' + esc(it.note) + '</div>';
+  if(it.note) h += '<div class="tind">Nota: ' + esc(it.note) + '</div>';
  });
  if(o.notes) h += '<div class="tbox" style="text-align:left">' + t('notes') + ': ' + esc(o.notes) + '</div>';
  h += '<hr><div class="trow"><span>' + t('subtotal') + '</span><span>' + money(o.subtotalCents) + '</span></div>';
