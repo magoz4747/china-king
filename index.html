@@ -470,7 +470,7 @@ function lineHTML(c,idx){var m=MENU[c.i],md=modStrings(c.i,c.mods),v=variantText
  var h='<div class="line"><img src="assets/'+m.img+'.jpg" alt="">'
  +'<div class="li"><b>'+c.qty+' × '+esc(dishName(m))+'</b>'
  +'<div class="var">'+(v?v+' · ':'')+money(c.price)+' '+t('each')+'</div>'
- +(md.length?'<div class="chips2">'+md.map(esc).join(' · ')+'</div>':'')
+ +(md.length?'<div class="chips2">'+md.map(function(m){return esc(m.s)}).join(' · ')+'</div>':'')
  +(c.note?'<div class="note">“'+esc(c.note)+'”</div>':'')
  +(idx!==null?'<span class="qtyctl"><button onclick="chgLineQty('+idx+',-1)" aria-label="−">−</button><span>'+c.qty+'</span><button onclick="chgLineQty('+idx+',1)" aria-label="+">+</button></span>':'')
  +'</div><span class="lt">'+money(lineTotal(c))+'</span>'
@@ -530,7 +530,7 @@ function whatsappURL(){
   +(LANG==='es'?'Nombre':'Name')+': '+custName+'\n'
   +(LANG==='es'?'Teléfono':'Phone')+': '+custPhone+'\n'
   +cart.map(function(c){var m=MENU[c.i],md=modStrings(c.i,c.mods),v=variantText(c);
-    return c.qty+' x '+dishName(m)+(v?' ('+v+')':'')+(md.length?' ['+md.join(', ')+']':'')
+    return c.qty+' x '+dishName(m)+(v?' ('+v+')':'')+(md.length?' ['+md.map(function(m){return m.s}).join(', ')+']':'')
      +(c.note?' — '+c.note:'')+' — '+money(lineTotal(c))}).join('\n')
   +'\n'+t('beforeTax')+': '+money(cartTotal());
  return 'https://wa.me/15017993484?text='+encodeURIComponent(txt)}
