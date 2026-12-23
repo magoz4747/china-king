@@ -22,6 +22,8 @@ header{background:linear-gradient(180deg,var(--red2),var(--red));color:#fff;padd
 .lang{margin-left:auto;display:flex;border:1px solid rgba(255,255,255,.5);border-radius:999px;overflow:hidden}
 .lang button{background:transparent;color:#fff;border:0;padding:7px 12px;font-weight:700;font-size:13px}
 .lang button.on{background:#fff;color:var(--red)}
+.cartbtn{margin-left:8px;flex:none;background:#fff;color:var(--red);border:0;border-radius:999px;padding:7px 12px;font-weight:800;font-size:15px;display:flex;align-items:center;gap:6px}
+.cartbtn .cartcnt{background:var(--gold2);color:var(--red2);border-radius:999px;padding:1px 8px;font-size:13px}
 .openbadge{display:inline-block;margin-top:9px;font-size:13px;font-weight:700;background:rgba(0,0,0,.28);padding:5px 10px;border-radius:999px}
 .openbadge.open{color:#b8f5cd}.openbadge.closed{color:#ffd2d2}
 /* ===== hero ===== */
@@ -151,6 +153,7 @@ footer b{color:var(--red)}
   <div class="topbar">
     <div><div class="logo">CHINA <span>KING</span></div><div class="sub" data-i="tagline">Comida china para llevar · Chinese takeout</div></div>
     <div class="lang"><button id="langEs" class="on" onclick="setLang('es')">ES</button><button id="langEn" onclick="setLang('en')">EN</button></div>
+    <button class="cartbtn" onclick="openCart()" aria-label="Ver mi pedido">🛒 <span class="cartcnt" id="cartBtnCnt" style="display:none">0</span></button>
   </div>
   <span class="openbadge" id="openState"></span>
 </header>
@@ -465,7 +468,8 @@ function cartCount(){return cart.reduce(function(s,c){return s+c.qty},0)}
 function updBar(){var n=cartCount(),bar=document.getElementById('bar');
  bar.className=n?'show':'';
  document.getElementById('barCnt').textContent=n;
- document.getElementById('barTot').textContent=money(cartTotal())}
+ document.getElementById('barTot').textContent=money(cartTotal());
+ var cc=document.getElementById('cartBtnCnt');cc.textContent=n;cc.style.display=n?'':'none'}
 function lineHTML(c,idx){var m=MENU[c.i],md=modStrings(c.i,c.mods),v=variantText(c);
  var h='<div class="line"><img src="assets/'+m.img+'.jpg" alt="">'
  +'<div class="li"><b>'+c.qty+' × '+esc(dishName(m))+'</b>'
@@ -482,7 +486,12 @@ function rmLine(idx){cart.splice(idx,1);updBar();openCart()}
 function totsHTML(total){return '<div class="tots"><div class="row"><span>'+t('subtotal')+'</span><span>'+money(total)+'</span></div>'
  +'<div class="row big"><span>'+t('beforeTax')+'</span><span>'+money(total)+'</span></div>'
  +'<p class="fine">'+t('taxNote')+'</p></div>'}
-function openCart(){if(!cart.length){closeSheet();return}
+function openCart(){if(!cart.length){
+ document.getElementById('sheet').innerHTML='<div class="body" style="text-align:center">'
+ +'<div style="display:flex;align-items:center;text-align:left"><h2>'+t('yourOrder')+'</h2><button class="x" onclick="closeSheet()" aria-label="Cerrar">✕</button></div>'
+ +'<p style="color:var(--mut);line-height:1.55;margin:14px 0">'+t('emptyCart')+'</p>'
+ +'<button class="btn btn-red" onclick="closeSheet()">'+t('backMenu')+'</button></div>';
+ showSheet();return}
  document.getElementById('sheet').innerHTML='<div class="body">'
  +'<div style="display:flex;align-items:center"><h2>'+t('yourOrder')+'</h2><button class="x" onclick="closeSheet()" aria-label="Cerrar">✕</button></div>'
  +cart.map(function(c,i){return lineHTML(c,i)}).join('')
