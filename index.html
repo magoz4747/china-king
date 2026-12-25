@@ -25,7 +25,7 @@ header{background:linear-gradient(180deg,var(--red2),var(--red));color:#fff;padd
 .cartbtn{margin-left:8px;flex:none;background:#fff;color:var(--red);border:0;border-radius:999px;padding:7px 12px;font-weight:800;font-size:15px;display:flex;align-items:center;gap:6px}
 .cartbtn .cartcnt{background:var(--gold2);color:var(--red2);border-radius:999px;padding:1px 8px;font-size:13px}
 .openbadge{display:inline-block;margin-top:9px;font-size:14px;font-weight:700;background:rgba(0,0,0,.28);padding:5px 10px;border-radius:999px}
-.openbadge.open{color:#b8f5cd}.openbadge.closed{color:#ffd2d2}
+.openbadge.open{color:#b8f5cd}.openbadge.closed{color:#ffd2d2}.btn[disabled]{opacity:.55}
 /* ===== hero ===== */
 .hero{position:relative}
 .hero img{width:100%;height:min(52vw,380px);object-fit:cover}
@@ -212,7 +212,7 @@ heroBody:'Menú real de China King. Paga al recoger en',search:'Buscar un platil
 visitTitle:'Visítanos / Visit us',hoursTitle:'Horario / Hours',howTitle:'¿Cómo funciona? / How it works',
 howBody:'Arma tu platillo, confirma tu pedido con tu nombre y teléfono, y te damos tu número de pedido (CK-XXXX). Lo dices al llegar y pagas al recoger. El impuesto se confirma al ordenar.',
 pricesNote:'Precios reales del menú de China King. El impuesto se confirma al ordenar.',help:'¿Necesitas ayuda? Escríbenos',
-viewOrder:'Ver mi pedido',openNow:'Abierto ahora',closedNow:'Cerrado ahora',
+viewOrder:'Ver mi pedido',openNow:'Abierto ahora',closedNow:'Cerrado ahora',closedOrder:'Cerrado ahora — los pedidos se reciben solo en horario de atención.',
 days:['Domingo','Lunes','Martes','Miércoles','Jueves','Viernes','Sábado'],
 specialsNote:'Los 15 especiales se sirven con Fried Rice o Lo Mein — Lunch $9.25 · Dinner $10.70',
 descSpecial:'Con Fried Rice o Lo Mein. Elige Lunch o Dinner.',descApp:'Para compartir o para empezar.',descLoMein:'Fideos salteados con vegetales.',
@@ -244,7 +244,7 @@ heroBody:'China King real menu. Pay at pickup at',search:'Search a dish…',all:
 visitTitle:'Visit us / Visítanos',hoursTitle:'Hours / Horario',howTitle:'How it works / ¿Cómo funciona?',
 howBody:'Build your dish, confirm your order with your name and phone, and we give you your order number (CK-XXXX). Say it when you arrive and pay at pickup. Tax is confirmed when you order.',
 pricesNote:'Real prices from the China King menu. Tax is confirmed when you order.',help:'Need help? Write to us',
-viewOrder:'View my order',openNow:'Open now',closedNow:'Closed now',
+viewOrder:'View my order',openNow:'Open now',closedNow:'Closed now',closedOrder:'Closed now — orders are only accepted during opening hours.',
 days:['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'],
 specialsNote:'All 15 specials are served with Fried Rice or Lo Mein — Lunch $9.25 · Dinner $10.70',
 descSpecial:'With Fried Rice or Lo Mein. Choose Lunch or Dinner.',descApp:'To share or to start.',descLoMein:'Stir-fried noodles with vegetables.',
@@ -318,7 +318,7 @@ var MENU=[
  {cat:'drinks',es:'Sprite',en:'Sprite',img:'sprite',price:1.00,set:'drink'},
  {cat:'drinks',es:'Coca-Cola',en:'Coca-Cola',img:'coca-cola',price:1.00,set:'drink'}
 ];
-var HOURS=[[16,20],[11,21],[11,21],[11,21],[11,21],[11,21],[11,21]]; /* dom..sáb / Sun..Sat */
+var HOURS=[[16,22.5],[11,22.5],[11,22.5],[11,22.5],[11,22.5],[11,22.5],[11,22.5]]; /* dom..sáb / Sun..Sat — cierra 10:30 pm */
 /* Condimentos: 0 = Sin, 1 = Normal, 2 = Extra. [id, nivel inicial, mínimo] */
 var CONDS={
  pollo:{e:'🍗',es:'Pollo',en:'Chicken'},res:{e:'🥩',es:'Res',en:'Beef'},camaron:{e:'🍤',es:'Camarón',en:'Shrimp'},
@@ -394,7 +394,7 @@ function setLang(l){LANG=l;localStorage.setItem('ck-lang',l);document.documentEl
  document.getElementById('langEs').className=l==='es'?'on':'';document.getElementById('langEn').className=l==='en'?'on':'';
  document.querySelectorAll('[data-i]').forEach(function(e){e.textContent=t(e.dataset.i)});
  document.getElementById('search').placeholder=t('search');
- renderChips();render();renderHours();openState();updBar();}
+ renderChips();render();renderHours();openState();updBar();setInterval(openState,60000);}
 function setCat(c){CAT=c;renderChips();render();
  if(c!=='all'){var el=document.getElementById('sec-'+c);if(el)el.scrollIntoView({behavior:'smooth',block:'start'})}}
 function renderChips(){var h='<button class="chip '+(CAT==='all'?'on':'')+'" onclick="setCat(\'all\')">'+t('all')+'</button>';
@@ -414,8 +414,9 @@ function render(){var q=(document.getElementById('search').value||'').toLowerCas
    return '<button class="card" onclick="openDish('+i+')"><img src="assets/'+m.img+'.jpg" alt="'+esc(dishName(m))+'" loading="lazy">'
    +'<span class="cb"><span class="nm">'+esc(dishName(m))+'</span><span class="ds">'+descOf(m)+'</span>'+priceHTML(m)+'</span></button>'}).join('')+'</div></section>'});
  document.getElementById('menu').innerHTML=any?html:'<p class="empty">—</p>'}
-function fmtH(h){var ap=h>=12?'pm':'am',hh=h%12||12;return hh+':00 '+ap}
-function openState(){var now=new Date(),h=HOURS[now.getDay()],hr=now.getHours()+now.getMinutes()/60,open=hr>=h[0]&&hr<h[1];
+function fmtH(h){var ap=h>=12?'pm':'am',hh=Math.floor(h%12)||12,mm=Math.round((h%1)*60);return hh+':'+(mm<10?'0':'')+mm+' '+ap}
+function isOpenNow(){var now=new Date(),h=HOURS[now.getDay()],hr=now.getHours()+now.getMinutes()/60;return hr>=h[0]&&hr<h[1]}
+function openState(){var now=new Date(),h=HOURS[now.getDay()],open=isOpenNow();
  var el=document.getElementById('openState');el.textContent=(open?'🟢 ':'🔴 ')+t(open?'openNow':'closedNow')+' · '+fmtH(h[0])+'–'+fmtH(h[1]);el.className='openbadge '+(open?'open':'closed')}
 function renderHours(){var today=new Date().getDay(),order=[1,2,3,4,5,6,0],h='';
  order.forEach(function(d){h+='<li class="'+(d===today?'today':'')+'"><span>'+t('days')[d]+'</span><span>'+fmtH(HOURS[d][0])+' – '+fmtH(HOURS[d][1])+'</span></li>'});
@@ -561,13 +562,15 @@ function openCheckout(failed){
  +'<p style="color:var(--mut);font-size:13.5px;line-height:1.5;margin-top:10px">'+t('pickup')+'</p>'
  +(failed?'<div class="errbox" id="sendErr"><span aria-hidden="true">⚠️</span><span><b>'+t('sendFail')+'</b> '+t('sendFailBody')+'</span></div>':'')
  +'<div style="display:grid;gap:0;margin-top:16px">'
- +(failed?'<a class="btn btn-wa" target="_blank" rel="noopener" href="'+whatsappURL()+'">💬 '+t('whatsappOrder')+'</a>':'')
- +'<button class="btn btn-red" id="sendBtn" onclick="submitOrder()">✅ '+(failed?t('retry'):t('sendOrder'))+' · '+money(cartTotal())+'</button>'
+ +(failed&&isOpenNow()?'<a class="btn btn-wa" target="_blank" rel="noopener" href="'+whatsappURL()+'">💬 '+t('whatsappOrder')+'</a>':'')
+ +(isOpenNow()?'<button class="btn btn-red" id="sendBtn" onclick="submitOrder()">✅ '+(failed?t('retry'):t('sendOrder'))+' · '+money(cartTotal())+'</button>'
+  :'<div class="errbox"><span aria-hidden="true">🔴</span><span><b>'+t('closedNow')+'</b> '+t('closedOrder')+'</span></div><button class="btn btn-red" disabled>🔴 '+t('closedNow')+'</button>')
  +'<button class="btn btn-ghost" onclick="openCart()">'+t('back')+'</button>'
  +'</div></div>';
  showSheet();
  if(failed){var e=document.getElementById('sendErr');if(e)e.scrollIntoView({block:'center'})}}
 function submitOrder(){
+ if(!isOpenNow()){openCheckout();return}
  if(orderSending||!cart.length)return;
  var nameEl=document.getElementById('custName'),phoneEl=document.getElementById('custPhone');
  custName=nameEl.value.trim().slice(0,80);
