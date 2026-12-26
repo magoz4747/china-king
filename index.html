@@ -519,17 +519,8 @@ function openCart(){if(!cart.length){
  +cart.map(function(c,i){return lineHTML(c,i)}).join('')
  +totsHTML(cartTotal())
  +'<button class="btn btn-red" onclick="openCheckout(false)">✅ '+t('confirm')+' · '+money(cartTotal())+'</button>'
- +'<button class="btn btn-ghost" onclick="openPayMock()">💳 '+t('payTest')+' · '+money(cartTotal())+'</button>'
  +'<a class="btn btn-ghost" href="tel:+15017993484">📞 '+t('callOrder')+' · (501) 799-3484</a>'
  +'</div>';
- showSheet()}
-function openPayMock(){
- document.getElementById('sheet').innerHTML='<div class="body" style="text-align:center">'
- +'<div style="display:flex;align-items:center;text-align:left"><h2>'+t('payMockTitle')+'</h2><button class="x" onclick="closeSheet()" aria-label="Cerrar">✕</button></div>'
- +'<p style="color:var(--mut);line-height:1.55;margin:10px 0;text-align:left">'+t('payMockBody')+'</p>'
- +'<div class="paymock" style="text-align:left"><b>'+t('payMockCash')+'</b><br>$ChinaKing<br><br><b>'+t('payMockZelle')+'</b><br>China King · (501) 799-3484<br><br><b>'+t('payMockCard')+'</b><br>•••• •••• •••• 4242 · 12/30</div>'
- +'<p style="margin-top:10px;font-weight:800">'+t('beforeTax')+': '+money(cartTotal())+'</p>'
- +'<button class="btn btn-red" onclick="openCart()">'+t('gotIt')+'</button></div>';
  showSheet()}
 function showSheet(){document.getElementById('wrap').className='show';document.getElementById('sheet').scrollTop=0}
 function closeSheet(){document.getElementById('wrap').className=''}
